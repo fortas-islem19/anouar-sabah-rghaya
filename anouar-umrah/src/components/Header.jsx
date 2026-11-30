@@ -3,6 +3,7 @@ import { agency } from '../data/agency.js';
 import { Menu, Close } from './Icons.jsx';
 
 const links = [
+  { href: '#seats', label: 'الأماكن المتبقية' },
   { href: '#offers', label: 'العروض' },
   { href: '#testimonials', label: 'آراء المعتمرين' },
   { href: '#hotels', label: 'فنادقنا' },
