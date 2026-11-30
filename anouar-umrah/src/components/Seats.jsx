@@ -7,7 +7,8 @@ const MONTHS = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 
 // تاريخ اليوم بتوقيت الجزائر (YYYY-MM-DD)
 const todayAlgiers = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
 
-const seatsLabel = (n) => (n === 0 ? 'مكتمل' : n === 1 ? 'مكان واحد' : n === 2 ? 'مكانان' : n <= 10 ? `${n} أماكن` : `${n} مكاناً`);
+// لا يُعرض عدد الأماكن للزوار، فقط الحالة
+const STATUS = { full: 'مكتمل', low: 'أماكن قليلة', ok: 'لا تزال متوفرة' };
 
 export default function Seats({ onChoose }) {
   const today = todayAlgiers();
@@ -41,8 +42,8 @@ export default function Seats({ onChoose }) {
                   </p>
                   <small>{AIRLINES[f.airline] || f.airline} ({f.airline})</small>
                   <p className="seat-count">
-                    {level === 'full' ? 'مكتمل' : <>متبقي <b>{seatsLabel(f.seats)}</b></>}
-                    {level === 'low' && <em>آخر الأماكن</em>}
+                    <b>{STATUS[level]}</b>
+                    {level === 'low' && <em>سارع بالحجز</em>}
                   </p>
                 </div>
                 {level !== 'full' && (
