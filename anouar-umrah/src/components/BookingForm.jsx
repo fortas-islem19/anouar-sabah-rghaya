@@ -240,9 +240,9 @@ export default function BookingForm({ selectedOfferId, onOfferChange, onSuccess 
     const reference = `AS-${Date.now().toString(36).toUpperCase().slice(-6)}`;
     setRef(reference);
 
-    // حدث الحجز في ميتا: Purchase (يتطلب قيمة وعملة). القيمة = المبلغ التقديري،
+    // حدث الحجز في ميتا: Lead (يُرسل أيضاً من Apps Script بنفس الاسم). القيمة = المبلغ التقديري،
     // أو سعر «ابتداءً من» للعرض إن لم يُحسب مبلغ (العروض بالسعر عند الاتصال = 0).
-    const META_EVENT = 'Purchase';
+    const META_EVENT = 'Lead';
     const leadParams = {
       content_name: offer?.title,
       content_ids: offer ? [offer.id] : [],
