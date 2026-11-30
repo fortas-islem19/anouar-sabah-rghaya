@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import Features from './components/Features.jsx';
 import Offers from './components/Offers.jsx';
+import Seats from './components/Seats.jsx';
 import Testimonials from './components/Testimonials.jsx';
 import Hotels from './components/Hotels.jsx';
 import BookingForm from './components/BookingForm.jsx';
@@ -59,6 +60,7 @@ export default function App() {
           <>
             <Hero />
             <Features />
+            <Seats onChoose={chooseOffer} />
             <Offers onChoose={chooseOffer} />
             <Testimonials />
             <Hotels />
