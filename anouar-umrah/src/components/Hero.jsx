@@ -26,6 +26,18 @@ export default function Hero() {
             رحلات مباشرة مع الخطوط السعودية، وعمرة شعبان من 10 إلى 31 جانفي 2027.
           </p>
 
+          {agency.draw && (
+            <div className="hero-draw" id="draw">
+              <span className="hero-draw-icon" aria-hidden="true"><Gift width="30" height="30" /></span>
+              <div className="hero-draw-text">
+                <em>{agency.draw.badge}</em>
+                <strong>{agency.draw.title}</strong>
+                <small>{agency.draw.text}</small>
+              </div>
+              <a href="#booking" className="btn btn-yellow btn-sm">احجز وشارك</a>
+            </div>
+          )}
+
           <div className="hero-durations">
             {['09 • 12 • 13 • 19 • 26 • 29 ديسمبر', 'شعبان: 10 – 31 جانفي'].map((d) => (
               <span key={d} className="duration-chip"><Calendar width="18" height="18" />{d}</span>
@@ -46,7 +58,6 @@ export default function Hero() {
           <ul className="hero-trust">
             <li><Plane width="20" height="20" /> الخطوط السعودية – رحلات مباشرة</li>
             <li><Coins width="20" height="20" /> إمكانية الدفع بالتقسيط</li>
-            {agency.draw && <li><a href="#draw"><Gift width="20" height="20" /> قرعة حصرية لفرع الرغاية</a></li>}
           </ul>
         </div>
 

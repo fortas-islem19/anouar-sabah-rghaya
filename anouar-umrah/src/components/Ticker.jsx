@@ -3,7 +3,7 @@ import { flights, AIRPORTS } from '../data/seats.js';
 
 const MONTHS = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
-// شريط متحرك لا متناهٍ أعلى الصفحة: جمل agency.ticker + الرحلات القادمة ذات الأماكن القليلة
+// شريط متحرك لا متناهٍ أعلى الصفحة عن العمرة: جمل agency.ticker + الرحلات القادمة ذات الأماكن القليلة
 export default function Ticker() {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
   const low = flights
@@ -11,7 +11,7 @@ export default function Ticker() {
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((f) => {
       const [, m, d] = f.date.split('-').map(Number);
-      return `🔥 أماكن قليلة: رحلة ${d} ${MONTHS[m - 1]} إلى ${AIRPORTS[f.to]} – سارع بالحجز`;
+      return `🔥 عمرة: أماكن قليلة في رحلة ${d} ${MONTHS[m - 1]} إلى ${AIRPORTS[f.to]} – سارع بالحجز`;
     });
   const items = [...(agency.ticker || []), ...low];
   if (!items.length) return null;
