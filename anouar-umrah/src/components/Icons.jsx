@@ -13,6 +13,7 @@ export const Pin = (p) => (<svg {...base} {...p}><path d="M20 10c0 6-8 12-8 12s-
 export const Play = (p) => (<svg {...base} {...p}><path d="M7 4v16l13-8z" fill="currentColor" stroke="none" /></svg>);
 export const Pause = (p) => (<svg {...base} {...p}><rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none" /><rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor" stroke="none" /></svg>);
 export const Mic = (p) => (<svg {...base} {...p}><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8" /></svg>);
+export const Gift = (p) => (<svg {...base} {...p}><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" /></svg>);
 export const Check = (p) => (<svg {...base} {...p}><path d="M20 6 9 17l-5-5" /></svg>);
 export const Star = (p) => (<svg {...base} {...p}><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z" fill="currentColor" stroke="none" /></svg>);
 export const Close = (p) => (<svg {...base} {...p}><path d="M18 6 6 18M6 6l12 12" /></svg>);
