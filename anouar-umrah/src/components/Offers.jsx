@@ -15,6 +15,9 @@ const ROOM_ORDER = ['quint', 'quad', 'triple', 'double'];
 
 export default function Offers({ onChoose }) {
   const [poster, setPoster] = useState(null);
+  const periods = [...new Set(offers.map((o) => o.period))];
+  const [period, setPeriod] = useState(periods[0]);
+  const shown = offers.filter((o) => o.period === period);
 
   useEffect(() => {
     if (!poster) return;
@@ -47,8 +50,18 @@ export default function Offers({ onChoose }) {
           </button>
         ))}
 
-        <div className="offers-grid">
-          {offers.map((offer, i) => {
+        {periods.length > 1 && (
+          <div className="month-tabs reveal" role="tablist" aria-label="العروض حسب الشهر">
+            {periods.map((p) => (
+              <button key={p} role="tab" aria-selected={p === period} className={p === period ? 'active' : ''} onClick={() => setPeriod(p)}>
+                عروض {p}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="offers-grid" key={period}>
+          {shown.map((offer, i) => {
             const from = minPrice(offer);
             return (
               <article className={`offer-card reveal ${offer.featured ? 'featured' : ''}`} style={{ '--i': i }} key={offer.id}>

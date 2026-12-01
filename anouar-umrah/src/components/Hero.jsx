@@ -1,6 +1,6 @@
 import { agency } from '../data/agency.js';
 import { offers, minPrice, formatDZD } from '../data/offers.js';
-import { Plane, Calendar, Coins } from './Icons.jsx';
+import { Plane, Calendar, Coins, Gift } from './Icons.jsx';
 
 const lowest = Math.min(...offers.map(minPrice).filter(Boolean));
 
@@ -46,6 +46,7 @@ export default function Hero() {
           <ul className="hero-trust">
             <li><Plane width="20" height="20" /> الخطوط السعودية – رحلات مباشرة</li>
             <li><Coins width="20" height="20" /> إمكانية الدفع بالتقسيط</li>
+            {agency.draw && <li><a href="#draw"><Gift width="20" height="20" /> قرعة حصرية لفرع الرغاية</a></li>}
           </ul>
         </div>
 
