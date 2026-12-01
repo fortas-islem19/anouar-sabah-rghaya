@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { agency } from '../data/agency.js';
 import { Menu, Close } from './Icons.jsx';
+import Ticker from './Ticker.jsx';
 
 const links = [
   { href: '#seats', label: 'الأماكن المتبقية' },
@@ -23,6 +24,8 @@ export default function Header() {
   }, []);
 
   return (
+    <>
+    <Ticker />
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="container header-inner">
         <a href="#top" className="brand" aria-label={agency.name}>
@@ -45,5 +48,6 @@ export default function Header() {
         </button>
       </div>
     </header>
+    </>
   );
 }

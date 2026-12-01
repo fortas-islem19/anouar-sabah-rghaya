@@ -611,3 +611,24 @@ legend span { width: 34px; height: 34px; border-radius: 50%; display: grid; plac
   .seat-date { width: 54px; }
   .seat-route span { white-space: normal; }
 }
+
+/* ===== الشريط المتحرك أعلى الصفحة ===== */
+:root { --ticker-h: 36px; }
+html { scroll-padding-top: calc(80px + var(--ticker-h)); }
+.ticker { position: fixed; inset: 0 0 auto 0; height: var(--ticker-h); z-index: 60; overflow: hidden; direction: ltr; justify-content: flex-start; background: var(--yellow); color: var(--navy); border-bottom: 2px solid var(--navy); display: flex; align-items: center; }
+.ticker-track { display: flex; width: max-content; direction: ltr; animation: ticker var(--dur, 40s) linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.ticker-group { display: flex; flex: none; }
+.ticker-item { direction: rtl; white-space: nowrap; font-weight: 800; font-size: .92rem; padding: 0 28px; position: relative; }
+.ticker-item::after { content: '◆'; position: absolute; left: -6px; top: 50%; translate: 0 -50%; font-size: .6rem; color: var(--blue); }
+.ticker-item:hover { text-decoration: underline; }
+@keyframes ticker { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.site-header { top: var(--ticker-h); }
+.hero { padding-top: calc(130px + var(--ticker-h)); }
+.thanks { padding-top: calc(120px + var(--ticker-h)); }
+@media (max-width: 900px) {
+  .nav { inset: calc(64px + var(--ticker-h)) 12px auto 12px; }
+  .hero { padding-top: calc(110px + var(--ticker-h)); }
+}
+@media (prefers-reduced-motion: reduce) { .ticker-track { animation: ticker 120s linear infinite !important; } }
+@media print { .ticker { display: none !important; } }
