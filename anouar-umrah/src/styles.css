@@ -630,3 +630,4 @@ html { scroll-padding-top: calc(80px + var(--ticker-h)); }
 }
 @media (prefers-reduced-motion: reduce) { .ticker-track { animation: ticker 120s linear infinite !important; } }
 @media print { .ticker { display: none !important; } }
+.hero-draw-note { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; background: rgba(255,255,255,.14); border-radius: 999px; padding: 1px 10px; font-size: .78rem; font-weight: 800; color: var(--yellow); }
