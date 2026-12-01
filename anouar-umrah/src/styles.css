@@ -584,23 +584,21 @@ legend span { width: 34px; height: 34px; border-radius: 50%; display: grid; plac
 .month-tabs button.active { background: var(--navy); border-color: var(--navy); color: var(--yellow); box-shadow: var(--shadow); }
 .seat-info small span[dir="ltr"] { display: inline-block; font-weight: 700; }
 
-/* ===== شريط القرعة ===== */
-.draw { position: relative; z-index: 2; margin-top: 28px; }
-.draw-card { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; padding: 18px 22px; border-radius: 22px; color: #fff;
-  background: linear-gradient(115deg, #082f5e 0%, #0b57a8 55%, #0d6fd1 100%); border: 3px solid var(--yellow); box-shadow: 0 14px 40px rgba(8,47,94,.3), 0 0 0 6px rgba(255,194,14,.2); }
-.draw-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.18) 50%, transparent 65%); transform: translateX(-100%); animation: draw-shine 3.5s ease-in-out infinite; pointer-events: none; }
+/* ===== القرعة في الواجهة الرئيسية ===== */
+.hero-draw { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 12px 16px; border-radius: 18px; color: #fff;
+  background: linear-gradient(115deg, rgba(8,47,94,.92), rgba(11,87,168,.92)); border: 2px solid var(--yellow); box-shadow: 0 10px 30px rgba(0,0,0,.25), 0 0 0 5px rgba(255,194,14,.22); }
+.hero-draw::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.2) 50%, transparent 65%); transform: translateX(-100%); animation: draw-shine 3.5s ease-in-out infinite; pointer-events: none; }
 @keyframes draw-shine { 60%, 100% { transform: translateX(100%); } }
-.draw-icon { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--yellow); color: var(--navy); animation: draw-wiggle 2.4s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(255,194,14,.25); }
+.hero-draw-icon { flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--yellow); color: var(--navy); animation: draw-wiggle 2.4s ease-in-out infinite; box-shadow: 0 0 0 6px rgba(255,194,14,.25); }
 @keyframes draw-wiggle { 0%, 70%, 100% { rotate: 0deg; } 75% { rotate: -12deg; } 85% { rotate: 12deg; } 92% { rotate: -6deg; } }
-.draw-text { flex: 1; min-width: 0; }
-.draw-badge { display: inline-block; background: #d92d2d; color: #fff; font-size: .75rem; font-weight: 900; padding: 2px 12px; border-radius: 999px; margin-bottom: 4px; }
-.draw-text strong { display: block; font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-weight: 900; color: var(--yellow); line-height: 1.4; }
-.draw-text p { margin: 2px 0 0; font-size: .95rem; opacity: .92; }
-.draw-actions { flex: none; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
-.hero-trust a { display: inline-flex; align-items: center; gap: inherit; color: var(--yellow); font-weight: 800; }
+.hero-draw-text { flex: 1; min-width: 0; }
+.hero-draw-text em { display: inline-block; font-style: normal; background: #d92d2d; color: #fff; font-size: .72rem; font-weight: 900; padding: 1px 10px; border-radius: 999px; margin-bottom: 2px; }
+.hero-draw-text strong { display: block; font-size: 1.12rem; font-weight: 900; color: var(--yellow); line-height: 1.4; }
+.hero-draw-text small { display: block; font-size: .85rem; opacity: .92; line-height: 1.5; }
+.hero-draw .btn { position: relative; z-index: 1; flex: none; }
 @media (max-width: 760px) {
-  .draw-card { flex-direction: column; text-align: center; padding: 18px 16px; }
-  .draw-actions { width: 100%; }
+  .hero-draw { flex-direction: column; text-align: center; padding: 14px; }
+  .hero-draw .btn { width: 100%; }
 }
 .seats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .seat-card { min-width: 0; }
