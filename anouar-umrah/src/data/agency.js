@@ -8,7 +8,7 @@ export const agency = {
   address: 'محل رقم 150 عمارة 06 قريشي 02 الرغاية، الجزائر',
   phones: ['0770 707 501', '0563 008 012', '0563 008 013', '0563 008 014'],
   // رقم الواتساب الذي تصله طلبات الحجز (الصيغة الدولية بدون + أو 00)
-  whatsapp: '213770707501',
+  whatsapp: '213554140800',
   // اختياري: رابط Google Apps Script (Web app) لحفظ الحجوزات في Google Sheets.
   // طريقة الإعداد في google-apps-script/Code.gs و README. إذا تُرك فارغاً، يُرسل الطلب عبر واتساب فقط.
   bookingEndpoint: 'https://script.google.com/macros/s/AKfycbwGKO6lNAwYz0oLbqnU5H3dA1zwweMK5XVrxdQqdSPPbtFoecWd62cAt0Yur8NP-0e1/exec',
