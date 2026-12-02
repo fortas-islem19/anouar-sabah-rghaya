@@ -16,11 +16,14 @@ const THANKS_HASH = '#merci';
 
 export default function App() {
   const [selectedOfferId, setSelectedOfferId] = useState('');
+  const [prefill, setPrefill] = useState(null); // { text, at }: ملاحظة تُكتب تلقائياً في الاستمارة
   const [booking, setBooking] = useState(null);
   useReveal();
 
-  const chooseOffer = useCallback((id) => {
-    setSelectedOfferId(id);
+  // كل أزرار الحجز تنقل إلى الاستمارة: id = العرض المختار (اختياري)، note = ملاحظة تُكتب في الاستمارة (اختيارية)
+  const chooseOffer = useCallback((id, note) => {
+    if (id) setSelectedOfferId(id);
+    if (note) setPrefill({ text: note, at: Date.now() });
     document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
@@ -28,6 +31,7 @@ export default function App() {
   const showThanks = useCallback((data) => {
     setBooking(data);
     setSelectedOfferId('');
+    setPrefill(null);
     window.history.pushState(null, '', THANKS_HASH);
     window.scrollTo(0, 0);
   }, []);
@@ -58,13 +62,13 @@ export default function App() {
           <ThankYou booking={booking} onBack={backHome} />
         ) : (
           <>
-            <Hero />
+            <Hero onChoose={chooseOffer} />
             <Features />
             <Seats onChoose={chooseOffer} />
             <Offers onChoose={chooseOffer} />
             <Testimonials />
             <Hotels />
-            <BookingForm selectedOfferId={selectedOfferId} onOfferChange={setSelectedOfferId} onSuccess={showThanks} />
+            <BookingForm selectedOfferId={selectedOfferId} prefill={prefill} onOfferChange={setSelectedOfferId} onSuccess={showThanks} />
           </>
         )}
       </main>

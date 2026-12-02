@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { agency } from '../data/agency.js';
 import { flights, seatsUpdatedAt, AIRPORTS, AIRLINES } from '../data/seats.js';
-import { Calendar, Plane, WhatsApp } from './Icons.jsx';
+import { Calendar, Plane } from './Icons.jsx';
 
 const MONTHS = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
@@ -50,7 +49,8 @@ export default function Seats({ onChoose }) {
             const [y, m, d] = parts(f.date);
             const level = levelOf(f);
             const label = `${d} ${MONTHS[m - 1]} ${y} – ${AIRPORTS[f.from]} ← ${AIRPORTS[f.to]}${f.back ? ` (العودة ${dayMonth(f.back.date)} من ${AIRPORTS[f.back.from]})` : ''}`;
-            const wa = `https://wa.me/${agency.whatsapp}?text=${encodeURIComponent(`السلام عليكم، أريد حجز مكان في رحلة ${label} (${AIRLINES[f.airline] || f.airline}).`)}`;
+            // كل أزرار «احجز» تنقل إلى استمارة الحجز، والرحلة المطلوبة تُكتب في خانة الملاحظات
+            const note = `الرحلة المطلوبة: ${label} (${AIRLINES[f.airline] || f.airline})`;
             return (
               <article className={`seat-card reveal is-${level}`} style={{ '--i': i }} key={`${f.date}-${f.to}`}>
                 <div className="seat-date">
@@ -73,15 +73,9 @@ export default function Seats({ onChoose }) {
                   </p>
                 </div>
                 {level !== 'full' && (
-                  f.offerId ? (
-                    <button className="btn btn-blue btn-sm" onClick={() => onChoose(f.offerId)}>
-                      <Calendar width="16" height="16" /> احجز
-                    </button>
-                  ) : (
-                    <a className="btn btn-whatsapp btn-sm" href={wa} target="_blank" rel="noopener noreferrer">
-                      <WhatsApp width="16" height="16" /> احجز
-                    </a>
-                  )
+                  <button className="btn btn-blue btn-sm" onClick={() => onChoose(f.offerId, note)}>
+                    <Calendar width="16" height="16" /> احجز
+                  </button>
                 )}
               </article>
             );
