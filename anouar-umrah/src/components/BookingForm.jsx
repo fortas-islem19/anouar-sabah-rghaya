@@ -42,7 +42,7 @@ const initial = {
 
 const phoneOk = (v) => /^0[567]\d{8}$/.test(v.replace(/\s|-/g, ''));
 
-export default function BookingForm({ selectedOfferId, onOfferChange, onSuccess }) {
+export default function BookingForm({ selectedOfferId, prefill, onOfferChange, onSuccess }) {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | error
@@ -57,6 +57,11 @@ export default function BookingForm({ selectedOfferId, onOfferChange, onSuccess 
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedOfferId]);
+
+  // ملاحظة جاهزة من زر (رحلة محددة، القرعة...): تُكتب في خانة الملاحظات
+  useEffect(() => {
+    if (prefill?.text) setForm((f) => ({ ...f, notes: prefill.text }));
+  }, [prefill]);
 
   const offer = offers.find((o) => o.id === form.offerId);
   const hotel = offer?.hotels.find((h) => h.id === form.hotelId) || (offer?.hotels.length === 1 ? offer.hotels[0] : null);

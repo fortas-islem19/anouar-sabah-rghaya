@@ -1,10 +1,10 @@
 import { agency } from '../data/agency.js';
 import { offers, minPrice, formatDZD } from '../data/offers.js';
-import { Plane, Calendar, Coins, Gift, WhatsApp } from './Icons.jsx';
+import { Plane, Calendar, Coins, Gift } from './Icons.jsx';
 
 const lowest = Math.min(...offers.map(minPrice).filter(Boolean));
 
-export default function Hero() {
+export default function Hero({ onChoose }) {
   return (
     <section className="hero" id="top">
       <div className="hero-bg" aria-hidden="true">
@@ -35,11 +35,9 @@ export default function Hero() {
                 <small>{agency.draw.text}</small>
                 {agency.draw.note && <span className="hero-draw-note"><Calendar width="14" height="14" /> {agency.draw.note}</span>}
               </div>
-              <a
-                href={`https://wa.me/${agency.whatsapp}?text=${encodeURIComponent(agency.draw.waMessage)}`}
-                target="_blank" rel="noopener noreferrer"
-                className="btn btn-yellow btn-sm"
-              ><WhatsApp width="16" height="16" /> {agency.draw.cta}</a>
+              <button type="button" className="btn btn-yellow btn-sm" onClick={() => onChoose?.(null, agency.draw.formNote)}>
+                {agency.draw.cta}
+              </button>
             </div>
           )}
 
