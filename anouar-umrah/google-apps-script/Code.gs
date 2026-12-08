@@ -17,6 +17,12 @@
  * وصل الحجز PDF: يُنشأ تلقائياً لكل حجز في مجلد «وصولات الحجز – أنوار الصباح» في Google Drive،
  * ويُضاف رابطه في عمود «وصل PDF». عند أول نشر بعد هذا التحديث سيطلب Google الإذن بالوصول
  * إلى Drive وDocs: وافق عليه. للتجربة: اختر testReceiptPdf ثم Run.
+ *
+ * صلاحية فتح الوصولات: الملفات تُنشأ في Drive صاحب السكربت، فتُشارَك تلقائياً مع كل من له صلاحية
+ * على هذا الجدول (محرّرون ومشاهدون)، حتى لا يُطلب إذن من صاحب الحساب. خيارات إضافية في Script Properties:
+ *      RECEIPTS_SHARE_EMAILS = بريد1@gmail.com, بريد2@gmail.com   (أشخاص آخرون يرون الوصولات)
+ *      RECEIPTS_PUBLIC_LINK  = true   (كل من عنده رابط الوصل يفتحه بدون حساب — أسهل لكن أقل خصوصية)
+ *   لمنح الصلاحية للوصولات الموجودة الآن: شغّل الدالة shareReceiptsNow مرة واحدة.
  */
 
 // معرّف الجدول (من رابطه: docs.google.com/spreadsheets/d/<ID>/edit)
@@ -155,9 +161,48 @@ function createReceiptPdf(r, logoUrl) {
 
   doc.saveAndClose();
   const pdf = doc.getAs('application/pdf').setName('وصل-' + r.reference + '.pdf');
-  const file = getReceiptsFolder().createFile(pdf);
+  const folder = getReceiptsFolder();
+  const file = folder.createFile(pdf);
+  shareReceipts(folder, file);
   DriveApp.getFileById(doc.getId()).setTrashed(true);
   return file;
+}
+
+// مشاركة مجلد الوصولات (وما بداخله) مع من لهم صلاحية على الجدول، ومع RECEIPTS_SHARE_EMAILS.
+// أي خطأ هنا لا يمنع إنشاء الوصل.
+function shareReceipts(folder, file) {
+  const props = PropertiesService.getScriptProperties();
+  try {
+    let owner = '';
+    try { owner = folder.getOwner().getEmail().toLowerCase(); } catch (e) { /* مجلد في Drive مشترك */ }
+    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    const extra = (props.getProperty('RECEIPTS_SHARE_EMAILS') || '').split(/[,;\s]+/);
+    const wanted = ss.getEditors().concat(ss.getViewers()).map((u) => u.getEmail()).concat(extra)
+      .map((e) => String(e).trim().toLowerCase())
+      .filter((e, i, a) => e && e.indexOf('@') > 0 && e !== owner && a.indexOf(e) === i);
+    const have = folder.getViewers().concat(folder.getEditors()).map((u) => u.getEmail().toLowerCase());
+    const add = wanted.filter((e) => have.indexOf(e) === -1);
+    if (add.length) folder.addViewers(add);
+    if (props.getProperty('RECEIPTS_PUBLIC_LINK') === 'true' && file) {
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    }
+    return add;
+  } catch (err) {
+    console.warn('Share receipts: ' + err);
+    return [];
+  }
+}
+
+// شغّلها مرة واحدة من محرّر Apps Script لمنح الصلاحية للوصولات الموجودة الآن (يظهر من أُضيف في Execution log)
+function shareReceiptsNow() {
+  const folder = getReceiptsFolder();
+  const added = shareReceipts(folder, null);
+  if (PropertiesService.getScriptProperties().getProperty('RECEIPTS_PUBLIC_LINK') === 'true') {
+    const files = folder.getFiles();
+    while (files.hasNext()) files.next().setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  }
+  console.log('رابط المجلد: ' + folder.getUrl());
+  console.log('أُضيف: ' + (added.length ? added.join(', ') : 'لا أحد جديد (الجميع لديهم الصلاحية)'));
 }
 
 function getReceiptsFolder() {
