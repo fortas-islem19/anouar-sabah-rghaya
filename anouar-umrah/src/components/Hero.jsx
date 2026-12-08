@@ -1,8 +1,11 @@
 import { agency } from '../data/agency.js';
 import { offers, minPrice, formatDZD } from '../data/offers.js';
+import { flights } from '../data/seats.js';
 import { Plane, Calendar, Coins, Gift } from './Icons.jsx';
 
 const lowest = Math.min(...offers.map(minPrice).filter(Boolean));
+const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
+const upcoming = flights.filter((f) => f.date >= today).length; // عدد الرحلات القادمة (يتحدث تلقائياً)
 
 export default function Hero({ onChoose }) {
   return (
@@ -42,7 +45,7 @@ export default function Hero({ onChoose }) {
           )}
 
           <div className="hero-durations">
-            {['09 • 12 • 13 • 19 • 26 • 29 ديسمبر', 'شعبان: 10 – 31 جانفي'].map((d) => (
+            {['ديسمبر: 01 – 13 و 25 – 31', 'شعبان: 10 – 31 جانفي'].map((d) => (
               <span key={d} className="duration-chip"><Calendar width="18" height="18" />{d}</span>
             ))}
           </div>
@@ -68,10 +71,12 @@ export default function Hero({ onChoose }) {
           <div className="hero-frame">
             <img src="./images/hero-kaaba.jpg" alt="الكعبة المشرفة والمسجد الحرام" />
           </div>
-          <div className="hero-badge">
-            <strong>6</strong>
-            <span>رحلات<br />في ديسمبر</span>
-          </div>
+          {upcoming > 0 && (
+            <div className="hero-badge">
+              <strong>{upcoming}</strong>
+              <span>رحلة<br />قادمة</span>
+            </div>
+          )}
           <img className="hero-logo-float" src="./images/logo.png" alt="" aria-hidden="true" />
         </div>
       </div>

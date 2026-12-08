@@ -23,6 +23,7 @@ export const CHILD_PRICES = [
   { id: 'withBed', label: 'طفل مع سرير', withBed: true },
 ];
 
+const AIRPORTS = ['مطار الجزائر', 'مطار قسنطينة', 'مطار أدرار'];
 const SAUDIA = 'رحلة مباشرة مع الخطوط السعودية';
 const MEALS_30_20 = [
   { id: 'makkah', label: 'الإطعام في مكة المكرمة', price: 30000 },
@@ -30,6 +31,44 @@ const MEALS_30_20 = [
 ];
 
 export const offers = [
+  {
+    id: 'dec-2026',
+    badge: 'ديسمبر 2026',
+    title: 'عمرة ديسمبر 2026',
+    subtitle: 'من 01 إلى 13 ديسمبر ومن 25 إلى 31 ديسمبر – 04 ليالي بالمدينة المنورة',
+    period: 'ديسمبر 2026',
+    departures: ['من 01 إلى 13 ديسمبر', 'من 25 إلى 31 ديسمبر'],
+    airports: AIRPORTS,
+    poster: './images/offer-dec.jpg',
+    childrenPricing: true,
+    highlights: [
+      'الانطلاق من مطارات الجزائر – قسنطينة – أدرار',
+      '04 ليالي في المدينة المنورة: فندق معين طيبة 3 نجوم',
+      'مكة المكرمة: ريان الجوار أو العنوان أجياد أو إنفينيتي 5 نجوم',
+      'الإطعام اختياري',
+    ],
+    hotels: [
+      {
+        id: 'rayan',
+        name: 'فندق ريان الجوار (مكة) + معين طيبة (المدينة)',
+        rooms: { quint: 223000, quad: 233000, triple: 250000, double: 285000 },
+        meals: [{ id: 'meals', label: 'الإطعام', price: 30000 }],
+      },
+      {
+        id: 'address',
+        name: 'فندق العنوان أجياد (مكة) + معين طيبة (المدينة)',
+        rooms: { quint: 229900, quad: 245000, triple: 275000, double: 325000 },
+        meals: [{ id: 'meals', label: 'الإطعام', price: 30000 }],
+      },
+      {
+        id: 'infinity',
+        name: 'فندق إنفينيتي 5 نجوم (مكة) + معين طيبة (المدينة)',
+        stars: 5,
+        rooms: { quint: 253000, quad: 272000, triple: 302000, double: 365000 },
+        meals: [{ id: 'meals', label: 'الإطعام', price: 35000 }],
+      },
+    ],
+  },
   {
     id: 'dec-09-13-jada',
     badge: '09 و 13 ديسمبر',
@@ -65,78 +104,6 @@ export const offers = [
         meals: MEALS_30_20,
       },
     ],
-  },
-  {
-    id: 'dec-19-infinity',
-    badge: '19 ديسمبر',
-    title: 'رحلة عمرة مميزة – 19 ديسمبر',
-    subtitle: 'الإقامة في فندق إنفينيتي 5 نجوم',
-    period: 'ديسمبر 2026',
-    departures: ['19 ديسمبر'],
-    poster: './images/offer-dec19-infinity.jpg',
-    highlights: [SAUDIA, 'الإقامة في فندق إنفينيتي 5 نجوم', 'الإطعام اختياري في مكة والمدينة'],
-    hotels: [
-      {
-        id: 'infinity',
-        name: 'فندق إنفينيتي 5 نجوم',
-        stars: 5,
-        rooms: { quint: 273000, quad: 292000, triple: 322000, double: 385000 },
-        meals: [
-          { id: 'makkah', label: 'الإطعام في مكة المكرمة', price: 35000 },
-          { id: 'madinah', label: 'الإطعام في المدينة المنورة', price: 20000 },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'dec-26-rayan',
-    badge: '26 ديسمبر',
-    title: 'رحلة العمرة – 26 ديسمبر',
-    subtitle: 'الدخول من المدينة المنورة – الإقامة في فندق ريان الجوار',
-    period: 'ديسمبر 2026',
-    departures: ['26 ديسمبر'],
-    poster: './images/offer-dec26-rayan.jpg',
-    highlights: ['الدخول من المدينة المنورة', 'الإقامة في فندق ريان الجوار', 'عمرة مريحة … رحلة مباركة'],
-    hotels: [
-      {
-        id: 'rayan',
-        name: 'فندق ريان الجوار',
-        rooms: { quint: 223000, quad: 233000, triple: 250000, double: 285000 },
-      },
-    ],
-  },
-  {
-    id: 'dec-29',
-    badge: '29 ديسمبر',
-    title: 'عمرة 29 ديسمبر',
-    subtitle: 'الدخول من المدينة المنورة – فندقان للاختيار',
-    period: 'ديسمبر 2026',
-    departures: ['29 ديسمبر'],
-    poster: './images/offer-dec29.jpg',
-    highlights: [SAUDIA, 'الدخول من المدينة المنورة', 'فندق ريان الجوار أو فندق العنوان أجياد'],
-    hotels: [
-      {
-        id: 'rayan',
-        name: 'فندق ريان الجوار',
-        rooms: { quint: 223000, quad: 233000, triple: 250000, double: 285000 },
-      },
-      {
-        id: 'address',
-        name: 'فندق العنوان أجياد',
-        rooms: { quint: 229000, quad: 245000, triple: 275000, double: 325000 },
-      },
-    ],
-  },
-  {
-    id: 'two-umrah-dec',
-    badge: 'عمرتين في عمرة',
-    title: 'برنامج عمرتين في عمرة واحدة',
-    subtitle: 'يعود إليكم من جديد في شهر ديسمبر',
-    period: 'ديسمبر 2026',
-    departures: ['ديسمبر – حسب الرزنامة'],
-    poster: './images/offer-two-umrah-dec.jpg',
-    highlights: ['عمرتين في عمرة واحدة', 'التفاصيل والأسعار عند الاتصال بالوكالة'],
-    hotels: [{ id: 'tbd', name: 'السعر عند الاتصال', rooms: {} }],
   },
   {
     id: 'shaban-1448',

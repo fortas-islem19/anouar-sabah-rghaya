@@ -631,3 +631,44 @@ html { scroll-padding-top: calc(80px + var(--ticker-h)); }
 @media (prefers-reduced-motion: reduce) { .ticker-track { animation: ticker 120s linear infinite !important; } }
 @media print { .ticker { display: none !important; } }
 .hero-draw-note { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; background: rgba(255,255,255,.14); border-radius: 999px; padding: 1px 10px; font-size: .78rem; font-weight: 800; color: var(--yellow); }
+
+/* ===== تسهيل التسجيل: الاستمارة تحت الواجهة مباشرة ===== */
+.features { margin-top: 0; padding-top: 36px; }
+.booking { padding-top: 56px; }
+.booking-quick { text-align: center; margin: 0 auto 26px; }
+.booking-quick h2 { margin: 0 0 12px; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 900; color: var(--navy); }
+.booking-quick ol { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; }
+.booking-quick li { display: flex; align-items: center; gap: 8px; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 5px 16px 5px 8px; font-weight: 800; color: var(--navy); }
+.booking-quick li b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--yellow); color: var(--navy); font-weight: 900; }
+.opt-price { margin-top: 4px; color: var(--blue); font-size: .92rem; font-weight: 900; }
+.offer-option.checked .opt-price { color: var(--navy); }
+.sticky-cta { display: none; }
+@media (max-width: 1080px) {
+  .booking-form { order: -1; }
+  .booking-side { order: 2; }
+}
+@media (max-width: 900px) {
+  .sticky-cta { display: flex; align-items: center; justify-content: center; position: fixed; z-index: 45; bottom: 12px; right: 12px; left: 84px; padding: 14px 16px; border-radius: 999px;
+    background: var(--yellow); color: var(--navy); font-weight: 900; font-size: 1.05rem; box-shadow: 0 10px 28px rgba(8,47,94,.35); transform: translateY(160%); transition: transform .3s ease; }
+  .sticky-cta.is-on { transform: none; }
+  .site-footer { padding-bottom: 90px; }
+}
+/* واجهة مختصرة على الهاتف حتى تظهر الاستمارة وقائمة العروض في أول شاشة */
+@media (max-width: 640px) {
+  .hero { padding: calc(84px + var(--ticker-h)) 0 56px; }
+  .hero-visual, .hero-lead, .hero-durations, .hero-trust, .slogan-brush, .hero-price, .hero-actions { display: none; }
+  .hero-title { margin-bottom: 12px; }
+  .hero-title .brush { font-size: 1.7rem; padding: 4px 18px; }
+  .hero-draw { margin-bottom: 0; padding: 10px 12px; gap: 10px; }
+  .hero-draw-icon { width: 40px; height: 40px; }
+  .hero-draw-icon svg { width: 22px; height: 22px; }
+  .hero-draw-text strong { font-size: 1rem; }
+  .hero-draw-text small { font-size: .78rem; }
+  .booking { padding-top: 22px; }
+  .booking-quick { margin-bottom: 12px; }
+  .booking-quick h2 { font-size: 1.25rem; margin-bottom: 8px; }
+  .booking-quick ol { flex-wrap: nowrap; gap: 6px; }
+  .booking-quick li { flex: 1; justify-content: center; gap: 5px; padding: 4px 6px; font-size: .76rem; white-space: nowrap; }
+  .booking-quick li b { flex: none; width: 22px; height: 22px; font-size: .78rem; }
+  .booking-form { padding-top: 16px; }
+}

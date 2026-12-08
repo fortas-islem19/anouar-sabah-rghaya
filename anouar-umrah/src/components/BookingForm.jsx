@@ -324,6 +324,16 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
 
   return (
     <section className="section booking" id="booking">
+      <div className="container">
+        <header className="booking-quick">
+          <h2>سجّل عمرتك في 3 خطوات</h2>
+          <ol>
+            <li><b>1</b> اختر العرض</li>
+            <li><b>2</b> أدخل بياناتك</li>
+            <li><b>3</b> اضغط إرسال</li>
+          </ol>
+        </header>
+      </div>
       <div className="container booking-grid">
         <aside className="booking-side reveal">
           <span className="eyebrow">استمارة الحجز</span>
@@ -364,7 +374,7 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
           </ul>
         </aside>
 
-        <form className="booking-form reveal" style={{ '--i': 1 }} onSubmit={submit} noValidate>
+        <form className="booking-form" onSubmit={submit} noValidate>
           <fieldset>
             <legend><span>1</span> اختيار العرض</legend>
 
@@ -381,6 +391,7 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
                   <span className="opt-badge">{o.badge}</span>
                   <strong>{o.title}</strong>
                   <small>{o.subtitle}</small>
+                  {minPrice(o) && <b className="opt-price">ابتداءً من {formatDZD(minPrice(o))}</b>}
                 </label>
               ))}
             </div>
