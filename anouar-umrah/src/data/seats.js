@@ -3,7 +3,7 @@
 // from / to: مطار الإقلاع والدخول ('ALG' الجزائر، 'MED' المدينة المنورة، 'JED' جدة).
 // seats: لا يظهر للزوار، يحدد الحالة فقط: 0 = «مكتمل»، 1 إلى 10 = «أماكن قليلة»، أكثر أو بدون رقم = «لا تزال متوفرة».
 // flight / time: رقم ووقت رحلة الذهاب. back: رحلة العودة (التاريخ، المطار، الرقم، الوقت) — اختياري.
-// offerId (اختياري): العرض المرتبط بالرحلة، يفتح استمارة الحجز عليه مباشرة. بدونه يفتح زر «احجز» واتساب.
+// offerId (اختياري): العرض المرتبط بالرحلة، يفتح استمارة الحجز عليه مباشرة. بدونه ينقل زر «احجز» إلى الاستمارة دون اختيار عرض.
 
 export const seatsUpdatedAt = '01 ديسمبر 2026';
 
@@ -12,11 +12,11 @@ const janBack = (date) => ({ date, from: 'JED', flight: 'SV351', time: '17:55' }
 
 export const flights = [
   // ديسمبر 2026
-  { date: '2026-12-05', from: 'ALG', to: 'MED', airline: 'SV', seats: 1 },
-  { date: '2026-12-08', from: 'ALG', to: 'MED', airline: 'SV', seats: 9 },
+  { date: '2026-12-05', from: 'ALG', to: 'MED', airline: 'SV', seats: 1, offerId: 'dec-2026' },
+  { date: '2026-12-08', from: 'ALG', to: 'MED', airline: 'SV', seats: 9, offerId: 'dec-2026' },
   { date: '2026-12-09', from: 'ALG', to: 'JED', airline: 'SV', seats: 40, offerId: 'dec-09-13-jada' },
   { date: '2026-12-12', from: 'ALG', to: 'JED', airline: 'SV', seats: 33, offerId: 'dec-12-salah' },
-  { date: '2026-12-13', from: 'ALG', to: 'MED', airline: 'SV', seats: 2 },
+  { date: '2026-12-13', from: 'ALG', to: 'MED', airline: 'SV', seats: 2, offerId: 'dec-2026' },
   { date: '2026-12-13', from: 'ALG', to: 'JED', airline: 'SV', seats: 75, offerId: 'dec-09-13-jada' },
 
   // جانفي 2027 — الدخول من المدينة والخروج من جدة

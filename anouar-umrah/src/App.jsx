@@ -10,6 +10,7 @@ import BookingForm from './components/BookingForm.jsx';
 import ThankYou from './components/ThankYou.jsx';
 import Footer from './components/Footer.jsx';
 import WhatsAppFab from './components/WhatsAppFab.jsx';
+import StickyCta from './components/StickyCta.jsx';
 import useReveal from './hooks/useReveal.js';
 
 const THANKS_HASH = '#merci';
@@ -63,12 +64,14 @@ export default function App() {
         ) : (
           <>
             <Hero onChoose={chooseOffer} />
+            {/* الاستمارة (اختيار العرض ثم البيانات) مباشرة تحت الواجهة: أسهل مسار للزبون */}
+            <BookingForm selectedOfferId={selectedOfferId} prefill={prefill} onOfferChange={setSelectedOfferId} onSuccess={showThanks} />
             <Features />
             <Seats onChoose={chooseOffer} />
             <Offers onChoose={chooseOffer} />
             <Testimonials />
             <Hotels />
-            <BookingForm selectedOfferId={selectedOfferId} prefill={prefill} onOfferChange={setSelectedOfferId} onSuccess={showThanks} />
+            <StickyCta />
           </>
         )}
       </main>
