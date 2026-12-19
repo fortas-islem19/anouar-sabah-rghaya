@@ -18,9 +18,12 @@ export default function Seats({ flights, onChoose }) {
   const list = flights.filter((f) => f.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const months = [...new Set(list.map((f) => f.date.slice(0, 7)))];
   const [picked, setPicked] = useState(null);
+  const [airport, setAirport] = useState('all');
   if (!list.length) return null;
   const month = months.includes(picked) ? picked : months[0];
-  const shown = list.filter((f) => f.date.startsWith(month));
+  const origins = [...new Set(list.map((f) => f.from))];
+  const origin = origins.includes(airport) ? airport : 'all';
+  const shown = list.filter((f) => f.date.startsWith(month) && (origin === 'all' || f.from === origin));
 
   return (
     <section className="section seats" id="seats">
@@ -44,22 +47,32 @@ export default function Seats({ flights, onChoose }) {
           </div>
         )}
 
-        <div className="seats-grid" key={month}>
+        {origins.length > 1 && (
+          <div className="month-tabs airport-tabs reveal" role="tablist" aria-label="مطار الإقلاع">
+            {['all', ...origins].map((a) => (
+              <button key={a} role="tab" aria-selected={a === origin} className={a === origin ? 'active' : ''} onClick={() => setAirport(a)}>
+                {a === 'all' ? 'كل المطارات' : `من ${AIRPORTS[a]}`}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="seats-grid" key={month + origin}>
           {shown.map((f, i) => {
             const [y, m, d] = parts(f.date);
             const level = levelOf(f);
-            const label = `${d} ${MONTHS[m - 1]} ${y} – ${AIRPORTS[f.from]} ← ${AIRPORTS[f.to]}${f.back ? ` (العودة ${dayMonth(f.back.date)} من ${AIRPORTS[f.back.from]})` : ''}`;
+            const label = `${d} ${MONTHS[m - 1]} ${y} – من ${AIRPORTS[f.from]}${f.to ? ` ← ${AIRPORTS[f.to]}` : ''}${f.back ? ` (العودة ${dayMonth(f.back.date)}${f.back.from ? ` من ${AIRPORTS[f.back.from]}` : ''})` : ''}`;
             // كل أزرار «احجز» تنقل إلى استمارة الحجز، والرحلة المطلوبة تُكتب في خانة الملاحظات
             const note = `الرحلة المطلوبة: ${label}${f.airline ? ` (${AIRLINES[f.airline] || f.airline})` : ''}`;
             return (
-              <article className={`seat-card reveal is-${level}`} style={{ '--i': i }} key={`${f.date}-${f.to}`}>
+              <article className={`seat-card reveal is-${level}`} style={{ '--i': i }} key={`${f.date}-${f.from}-${f.to}-${f.back?.date}`}>
                 <div className="seat-date">
                   <b>{String(d).padStart(2, '0')}</b>
                   <span>{MONTHS[m - 1]}</span>
                 </div>
                 <div className="seat-info">
                   <p className="seat-route">
-                    <span>{AIRPORTS[f.from]}</span> <Plane width="16" height="16" /> <span>{AIRPORTS[f.to]}</span>
+                    <span>{AIRPORTS[f.from]}</span>{f.to && <> <Plane width="16" height="16" /> <span>{AIRPORTS[f.to]}</span></>}
                   </p>
                   {(f.airline || f.flight) && (
                     <small>
@@ -67,8 +80,10 @@ export default function Seats({ flights, onChoose }) {
                     </small>
                   )}
                   {f.back && (
-                    <small>العودة: {dayMonth(f.back.date)} من {AIRPORTS[f.back.from]} {f.back.flight && <span dir="ltr">{f.back.flight}{f.back.time ? ` • ${f.back.time}` : ''}</span>}</small>
+                    <small>العودة: {dayMonth(f.back.date)}{f.back.from ? ` من ${AIRPORTS[f.back.from]}` : ''} {f.back.flight && <span dir="ltr">{f.back.flight}{f.back.time ? ` • ${f.back.time}` : ''}</span>}</small>
                   )}
+                  {f.hotels && <small>🏨 {f.hotels}</small>}
+                  {f.note && <small>ℹ️ {f.note}</small>}
                   <p className="seat-count">
                     <b>{STATUS[level]}</b>
                     {level === 'low' && <em>سارع بالحجز</em>}
