@@ -690,7 +690,7 @@ html { scroll-padding-top: calc(80px + var(--ticker-h)); }
   background: linear-gradient(150deg, var(--navy), var(--blue)); box-shadow: var(--shadow-lg); border: 3px solid transparent; transition: transform .2s, border-color .2s; }
 .page-card:hover { transform: translateY(-4px); border-color: var(--yellow); }
 .pc-shaban { background: linear-gradient(150deg, #0b57a8, #1aa3c2); }
-.pc-december { background: linear-gradient(150deg, #7a5200, #d99a00); }
+.pc-jan1 { background: linear-gradient(150deg, #7a5200, #d99a00); }
 .pc-icon { font-size: 2.6rem; line-height: 1; }
 .pc-body { display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .pc-body strong { font-size: 1.35rem; font-weight: 900; color: var(--yellow); line-height: 1.35; }
@@ -733,3 +733,23 @@ html { scroll-padding-top: calc(80px + var(--ticker-h)); }
 }
 .inline-estimate { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 10px 16px; border-radius: 14px; background: var(--yellow-soft); border: 2px dashed var(--yellow); color: var(--navy); font-weight: 800; }
 .inline-estimate b { font-size: 1.3rem; font-weight: 900; }
+
+/* ===== صفحة القرعة وبطاقتها ===== */
+.hero-draw-cond { display: block; margin: 4px 0 2px; padding: 5px 12px; border-radius: 10px; background: var(--yellow); color: var(--navy); font-weight: 900; font-size: .88rem; line-height: 1.55; }
+.draw-page { background: var(--bg); padding-top: 36px; }
+.draw-wrap { max-width: 720px; display: grid; gap: 22px; }
+.draw-rules { background: #fff; border: 2px solid var(--yellow); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
+.draw-rules h2 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; color: var(--navy); font-weight: 900; font-size: 1.35rem; }
+.draw-rules ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; line-height: 1.8; }
+.draw-rules b { color: var(--navy); }
+.draw-gate { text-align: center; }
+.draw-gate h2 { margin: 0 0 14px; color: var(--navy); font-weight: 900; font-size: 1.3rem; line-height: 1.6; }
+.gate-buttons { display: grid; gap: 10px; }
+.draw-no, .draw-done { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; text-align: center; box-shadow: var(--shadow); line-height: 1.8; }
+.draw-done { border-top: 6px solid #25d366; }
+.draw-done h2 { margin: 8px 0; color: var(--navy); font-weight: 900; }
+.draw-done .done-icon { margin-inline: auto; }
+.draw-form h2 { margin: 0 0 8px; color: var(--navy); font-weight: 900; font-size: 1.3rem; }
+.draw-form .field, .draw-form .check { margin-bottom: 12px; }
+@media (min-width: 641px) { .gate-buttons { grid-template-columns: 1fr 1fr; } }
+.draw-wrap .booking-form { order: 0; }

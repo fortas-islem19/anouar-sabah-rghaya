@@ -10,7 +10,8 @@ export default function Header() {
   const { path } = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const onOfferPage = pages.some((p) => p.path === path);
+  const onOfferPage = pages.some((p) => p.path === path || p.aliases?.includes(path));
+  const onDraw = path === '/draw';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -24,6 +25,7 @@ export default function Header() {
     { to: '/', label: 'الرئيسية' },
     ...activePages().map((p) => ({ to: p.path, label: p.short })),
     { to: '/#hotels', label: 'فنادقنا' },
+    ...(agency.draw ? [{ to: '/draw', label: '🎁 القرعة' }] : []),
   ];
 
   return (
@@ -46,7 +48,9 @@ export default function Header() {
           <a href="#contact" onClick={() => setOpen(false)}>اتصل بنا</a>
           {onOfferPage
             ? <a href="#booking" className="btn btn-yellow btn-sm nav-cta" onClick={() => setOpen(false)}>سجّل الآن</a>
-            : <a href="#pages" className="btn btn-yellow btn-sm nav-cta" onClick={() => setOpen(false)}>اختر عرضك</a>}
+            : onDraw
+              ? <Link to="/#pages" className="btn btn-yellow btn-sm nav-cta" onClick={() => setOpen(false)}>اختر عرضك</Link>
+              : <a href="#pages" className="btn btn-yellow btn-sm nav-cta" onClick={() => setOpen(false)}>اختر عرضك</a>}
         </nav>
 
         <button className="menu-toggle" onClick={() => setOpen((o) => !o)} aria-label="القائمة" aria-expanded={open}>

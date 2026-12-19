@@ -14,6 +14,9 @@
  *   لا تضع الرمز في هذا الملف أبداً.
  *   للتجربة: أضف أيضاً META_TEST_EVENT_CODE (من Test events) ثم احذفه بعد التأكد.
  *
+ * القرعة: طلبات التسجيل من صفحة /draw تُحفظ في ورقة «القرعة» (تُنشأ تلقائياً) وعمود «الحالة» = بانتظار التحقق
+ *   (يتحقق الفريق أن صاحب الطلب سافر سابقاً مع الفرع). للتجربة: testDrawInsert.
+ *
  * وصل الحجز PDF: يُنشأ تلقائياً لكل حجز في مجلد «وصولات الحجز – أنوار الصباح» في Google Drive،
  * ويُضاف رابطه في عمود «وصل PDF». عند أول نشر بعد هذا التحديث سيطلب Google الإذن بالوصول
  * إلى Drive وDocs: وافق عليه. للتجربة: اختر testReceiptPdf ثم Run.
@@ -28,6 +31,7 @@
 // معرّف الجدول (من رابطه: docs.google.com/spreadsheets/d/<ID>/edit)
 const SPREADSHEET_ID = '17QjGIhv053Qxbk-J1KF4rkH60RsvE6fPZIXN3m9jCZg';
 const SHEET_NAME = 'الحجوزات';
+const DRAW_SHEET_NAME = 'القرعة'; // طلبات التسجيل في القرعة (صفحة /draw) في ورقة مستقلة
 const META_PIXEL_ID = '2176585779919271';
 
 function doGet() {
@@ -38,13 +42,15 @@ function doGet() {
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
-  let meta, sheet, row, receiptCol;
+  let meta, sheet, row, receiptCol, isDraw;
   try {
     const data = JSON.parse(e.postData.contents);
     meta = data._meta;
     delete data._meta;
+    isDraw = data._kind === 'draw';
+    delete data._kind;
     if (meta && meta.receipt) data['وصل PDF'] = '';
-    sheet = getSheet();
+    sheet = getSheet(isDraw ? DRAW_SHEET_NAME : SHEET_NAME);
 
     // الأعمدة تُنشأ تلقائياً من أسماء الحقول، وتُضاف الأعمدة الجديدة في آخر الجدول
     let headers = sheet.getLastColumn() ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0] : [];
@@ -64,6 +70,9 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+
+  // تسجيل القرعة: يُحفظ في ورقة «القرعة» فقط (بدون حدث ميتا ولا وصل)
+  if (isDraw) return json({ ok: true });
 
   // بعد حفظ الحجز: إرسال الحدث إلى ميتا وإنشاء الوصل (أي خطأ هنا لا يؤثر على الحجز المحفوظ)
   if (meta) sendMetaLead(meta);
@@ -292,11 +301,16 @@ function testMetaLead() {
   sendMetaLead({ eventName: 'Purchase', eventId: 'TEST-' + Date.now(), phone: '0770707501', fullName: 'تجربة اختبار', url: 'https://example.com', value: 223000, currency: 'DZD', content_name: 'TEST' });
 }
 
-function getSheet() {
+function getSheet(name) {
   const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
-  const sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  const sheet = ss.getSheetByName(name || SHEET_NAME) || ss.insertSheet(name || SHEET_NAME);
   sheet.setRightToLeft(true);
   return sheet;
+}
+
+// للتجربة من محرّر Apps Script: اختر testDrawInsert ثم Run (يظهر سطر في ورقة «القرعة»)
+function testDrawInsert() {
+  doPost({ postData: { contents: JSON.stringify({ _kind: 'draw', 'التاريخ': new Date().toLocaleString(), 'الاسم واللقب': 'تجربة قرعة', 'الحالة': 'بانتظار التحقق' }) } });
 }
 
 // للتجربة من محرّر Apps Script: اختر testInsert ثم Run
