@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { offersOfPage, formatDZD, lowestPrice } from '../data/offers.js';
 import { flights } from '../data/seats.js';
 import { activePages } from '../lib/catalog.js';
-import { prefillStore } from '../lib/prefill.js';
 import { Link } from '../lib/router.jsx';
 import { track } from '../lib/pixel.js';
 import BookingForm from './BookingForm.jsx';
@@ -22,14 +21,6 @@ export default function OfferPage({ page, onSuccess }) {
     if (id) setSelectedOfferId(id);
     if (note) setPrefill({ text: note, at: Date.now() });
     document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
-
-  // ملاحظة قادمة من صفحة أخرى (زر القرعة في الرئيسية)
-  useEffect(() => {
-    if (prefillStore.note) {
-      setPrefill({ text: prefillStore.note, at: Date.now() });
-      prefillStore.note = null;
-    }
   }, []);
 
   useEffect(() => {

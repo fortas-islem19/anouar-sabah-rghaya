@@ -31,6 +31,11 @@ export function track(event, params = {}, eventId) {
   window.fbq('track', event, params, eventId ? { eventID: eventId } : undefined);
 }
 
+// حدث مخصص (لا يختلط بأحداث الحجز Lead/Purchase المستعملة في تحسين الإعلانات)
+export function trackCustom(event, params = {}) {
+  if (window.fbq) window.fbq('trackCustom', event, params);
+}
+
 const cookie = (name) => document.cookie.split('; ').find((c) => c.startsWith(`${name}=`))?.split('=')[1] || '';
 
 // معلومات المتصفح التي يحتاجها Conversions API لربط الحجز بالإعلان
