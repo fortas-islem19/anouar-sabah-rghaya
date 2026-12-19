@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { agency } from '../data/agency.js';
-import { offers, ROOM_LABELS, ROOM_CAPACITY, CHILD_PRICES, formatDZD, minPrice } from '../data/offers.js';
+import { ROOM_LABELS, ROOM_CAPACITY, childPrices, formatDZD, minPrice } from '../data/offers.js';
 import { WhatsApp } from './Icons.jsx';
 import { track, browserIds } from '../lib/pixel.js';
 
@@ -42,7 +42,8 @@ const initial = {
 
 const phoneOk = (v) => /^0[567]\d{8}$/.test(v.replace(/\s|-/g, ''));
 
-export default function BookingForm({ selectedOfferId, prefill, onOfferChange, onSuccess }) {
+// offers: عروض هذه الصفحة فقط (لكل صفحة استمارتها). page: بيانات الصفحة (pages.js).
+export default function BookingForm({ offers, page, selectedOfferId, prefill, onOfferChange, onSuccess }) {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | sending | error
@@ -58,6 +59,15 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedOfferId]);
 
+  // صفحة فيها عرض واحد فقط: يُختار تلقائياً
+  useEffect(() => {
+    if (offers.length === 1 && !form.offerId) {
+      setForm((f) => ({ ...f, offerId: offers[0].id }));
+      onOfferChange?.(offers[0].id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offers]);
+
   // ملاحظة جاهزة من زر (رحلة محددة، القرعة...): تُكتب في خانة الملاحظات
   useEffect(() => {
     if (prefill?.text) setForm((f) => ({ ...f, notes: prefill.text }));
@@ -71,7 +81,7 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
   // ثنائية + طفل مع سرير = ثلاثية، ثلاثية + طفل = رباعية، رباعية + طفل = خماسية...
   // (إذا كان عدد البالغين أكبر من سعة الغرفة المختارة يُحتسب عدد البالغين).
   const adultsN = Number(form.adults) || 0;
-  const withBedN = offer?.childrenPricing ? Number(form.withBed) || 0 : 0;
+  const withBedN = offer?.children ? Number(form.withBed) || 0 : 0;
   const beds = adultsN + withBedN; // الأشخاص الذين لهم سرير
   const fitsBeds = (r) => ROOM_CAPACITY[r] >= beds;
   const neededBeds = form.room ? Math.max(ROOM_CAPACITY[form.room], adultsN) + withBedN : beds;
@@ -86,6 +96,7 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
   useEffect(() => {
     if (offer && offer.hotels.length === 1 && form.hotelId !== offer.hotels[0].id) set('hotelId', offer.hotels[0].id);
     if (offer && offer.departures.length === 1 && !form.departure) set('departure', offer.departures[0]);
+    if (offer && offer.airports?.length === 1 && !form.airport) set('airport', offer.airports[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.offerId]);
 
@@ -93,8 +104,8 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
     if (!roomPrice) return null;
     const adults = Number(form.adults) || 0;
     const lines = [{ label: `${adults} × بالغ (غرفة ${ROOM_LABELS[room]})`, value: adults * roomPrice }];
-    if (offer?.childrenPricing) {
-      CHILD_PRICES.forEach((c) => {
+    if (offer?.children) {
+      childPrices(offer).forEach((c) => {
         const n = Number(form[c.id]) || 0;
         if (!n) return;
         // الطفل مع سرير يدفع سعر الغرفة (ناقص خصم العرض إن وُجد)
@@ -152,7 +163,7 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
     L.push(`الولاية/البلدية: ${form.wilaya} – ${form.commune}`);
     L.push('');
     L.push(`عدد البالغين: ${form.adults}`);
-    if (offer?.childrenPricing) {
+    if (offer?.children) {
       if (+form.baby) L.push(`أطفال 0-2 سنة: ${form.baby}`);
       if (+form.kid) L.push(`أطفال 2-12 سنة بدون سرير: ${form.kid}`);
       if (+form.withBed) L.push(`أطفال مع سرير: ${form.withBed}`);
@@ -171,6 +182,7 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
   const buildSheetRow = (reference) => ({
     'التاريخ': new Date().toLocaleString('fr-DZ', { timeZone: 'Africa/Algiers' }),
     'رقم الطلب': reference,
+    'الصفحة': page?.short || '',
     'العرض': offer?.title || '',
     'الفندق': hotel && hotel.id !== 'tbd' ? hotel.name : '',
     'الغرفة': room ? ROOM_LABELS[room] : '',
@@ -199,7 +211,7 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
   // وصل الحجز: نفس المحتوى للزبون (صفحة الشكر، PDF) وللوكالة (PDF في Google Drive عبر Apps Script)
   const buildReceipt = (reference) => {
     const keep = (rows) => rows.filter(([, v]) => v !== '' && v != null && v !== 0);
-    const kids = offer?.childrenPricing
+    const kids = offer?.children
       ? [['أطفال 0–2 سنة', Number(form.baby) || 0], ['أطفال 2–12 سنة (بدون سرير)', Number(form.kid) || 0], ['أطفال مع سرير', Number(form.withBed) || 0]]
       : [];
     return {
@@ -291,7 +303,7 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
             eventName: META_EVENT, eventId: reference, phone: form.phone, fullName: form.fullName.trim(), wilaya: form.wilaya,
             ...leadParams, ...browserIds(),
             receipt,
-            logoUrl: new URL('./images/logo.png', window.location.href).href,
+            logoUrl: new URL('/images/logo.png', window.location.origin).href,
           },
         }),
       });
@@ -326,7 +338,8 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
     <section className="section booking" id="booking">
       <div className="container">
         <header className="booking-quick">
-          <h2>سجّل عمرتك في 3 خطوات</h2>
+          {page && <span className="eyebrow">{page.title}</span>}
+          <h2>سجّل في 3 خطوات</h2>
           <ol>
             <li><b>1</b> اختر العرض</li>
             <li><b>2</b> أدخل بياناتك</li>
@@ -359,7 +372,7 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
                     <small>المبلغ تقديري ويُؤكَّد من طرف الوكالة.</small>
                   </div>
                 ) : (
-                  <small className="muted">{offer.fromPrice ? `ابتداءً من ${formatDZD(offer.fromPrice)} للشخص، ويُؤكَّد السعر النهائي عند الاتصال.` : hotel?.id === 'tbd' ? 'سيتم إعلامك بالسعر عند الاتصال.' : 'اختر نوع الغرفة لحساب المبلغ.'}</small>
+                  <small className="muted">{hotel?.fromPrice || offer.fromPrice ? `ابتداءً من ${formatDZD(hotel?.fromPrice || offer.fromPrice)} للشخص، ويُؤكَّد السعر النهائي عند الاتصال.` : hotel?.id === 'tbd' ? 'سيتم إعلامك بالسعر عند الاتصال.' : 'اختر نوع الغرفة لحساب المبلغ.'}</small>
                 )}
               </>
             ) : (
@@ -502,10 +515,10 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
             <legend><span>3</span> المسافرون والخيارات</legend>
             <div className="counters">
               <Counter label="البالغون" name="adults" min={1} value={form.adults} onChange={(v) => set('adults', v)} />
-              {offer?.childrenPricing && (
+              {offer?.children && (
                 <>
-                  <Counter label="أطفال 0–2 سنة" hint="80.000 دج" name="baby" value={form.baby} onChange={(v) => set('baby', v)} />
-                  <Counter label="أطفال 2–12 سنة" hint="بدون سرير • 150.000 دج" name="kid" value={form.kid} onChange={(v) => set('kid', v)} />
+                  <Counter label="أطفال 0–2 سنة" hint={formatDZD(offer.children.baby)} name="baby" value={form.baby} onChange={(v) => set('baby', v)} />
+                  <Counter label="أطفال 2–12 سنة" hint={`بدون سرير • ${formatDZD(offer.children.kid)}`} name="kid" value={form.kid} onChange={(v) => set('kid', v)} />
                   <Counter label="طفل مع سرير" hint={offer.childBedDiscount ? `سعر الغرفة – خصم ${formatDZD(offer.childBedDiscount)}` : 'بسعر الغرفة • يُحتسب سريراً'} name="withBed" value={form.withBed} onChange={(v) => set('withBed', v)} />
                 </>
               )}
@@ -560,6 +573,13 @@ export default function BookingForm({ selectedOfferId, prefill, onOfferChange, o
               <a className="btn btn-whatsapp btn-sm" href={waUrl(ref)} target="_blank" rel="noopener noreferrer">
                 <WhatsApp width="18" height="18" /> إرسال عبر واتساب
               </a>
+            </div>
+          )}
+
+          {estimate && (
+            <div className="inline-estimate" aria-live="polite">
+              <span>المبلغ التقديري</span>
+              <b>{formatDZD(estimate.total)}</b>
             </div>
           )}
 

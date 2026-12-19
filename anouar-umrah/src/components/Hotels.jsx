@@ -107,9 +107,11 @@ function Slider({ hotel }) {
   );
 }
 
-export default function Hotels() {
-  const [active, setActive] = useState(hotels[0].id);
-  const hotel = hotels.find((h) => h.id === active);
+export default function Hotels({ ids }) {
+  const list = ids ? ids.map((id) => hotels.find((h) => h.id === id)).filter(Boolean) : hotels;
+  const [active, setActive] = useState(list[0]?.id);
+  if (!list.length) return null;
+  const hotel = list.find((h) => h.id === active) || list[0];
 
   return (
     <section className="section hotels" id="hotels">
@@ -121,12 +123,12 @@ export default function Hotels() {
         </header>
 
         <div className="hotel-tabs reveal" role="tablist">
-          {hotels.map((h) => (
+          {list.map((h) => (
             <button
               key={h.id}
               role="tab"
-              aria-selected={active === h.id}
-              className={active === h.id ? 'active' : ''}
+              aria-selected={hotel.id === h.id}
+              className={hotel.id === h.id ? 'active' : ''}
               onClick={() => setActive(h.id)}
             >
               <Hotel width="20" height="20" />
