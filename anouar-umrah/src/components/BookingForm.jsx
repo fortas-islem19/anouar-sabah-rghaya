@@ -390,6 +390,7 @@ export default function BookingForm({ offers, page, selectedOfferId, prefill, on
         <form className="booking-form" onSubmit={submit} noValidate>
           <fieldset>
             <legend><span>1</span> اختيار العرض</legend>
+            {agency.draw?.autoEntry && <p className="draw-auto-note">{agency.draw.autoEntry}</p>}
 
             <div className="offer-picker" role="radiogroup" aria-label="العروض">
               {offers.map((o) => (

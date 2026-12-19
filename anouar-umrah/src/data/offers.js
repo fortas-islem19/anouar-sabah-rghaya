@@ -69,9 +69,15 @@ export const offers = [
     until: '2027-03-10',
     highlights: RAM_HIGHLIGHTS,
     hotels: [
-      { id: 'sulaiman', name: SULAIMAN, fromPrice: 258000, note: 'ابتداءً من 258.000 دج – باقي الأسعار حسب نوع الغرفة عند الاتصال' },
+      { id: 'sulaiman', name: SULAIMAN, rooms: { quad: 258000, triple: 270000, double: 297000 }, note: NO_QUINT, meals: MEALS_RAMADAN },
       { id: 'rayan', name: 'فندق ريان الجوار', rooms: { quint: 260000, quad: 270000, triple: 287000, double: 322000 }, meals: MEALS_RAMADAN },
-      { id: 'infinity', name: 'فندق إنفينيتي 5 نجوم', stars: 5, fromPrice: 375000, note: 'ابتداءً من 375.000 دج – باقي الأسعار حسب نوع الغرفة عند الاتصال' },
+      {
+        id: 'infinity',
+        name: 'فندق إنفينيتي 5 نجوم',
+        stars: 5,
+        rooms: { quint: 375000, quad: 392000, triple: 418000, double: 464000 },
+        note: 'السعر يشمل الإفطار من 01 رمضان إلى 19 رمضان',
+      },
     ],
   },
   {
@@ -109,16 +115,20 @@ export const offers = [
     poster: '/images/offer-ram-rayan.jpg',
     children: KIDS_90_210,
     until: '2027-03-10',
-    highlights: ['فندق ريان الجوار', ...RAM_HIGHLIGHTS.slice(0, 2), 'إفطار + سحور اختياري في مكة فقط'],
+    highlights: ['فندق ريان الجوار أو سليمان الراجحي', ...RAM_HIGHLIGHTS.slice(0, 2), 'إفطار + سحور اختياري في مكة فقط'],
     hotels: [
+      {
+        id: 'sulaiman',
+        name: SULAIMAN,
+        rooms: { quad: 343000, triple: 379000, double: 449000 },
+        note: NO_QUINT,
+        meals: [{ id: 'meals-sul', label: 'إفطار + سحور في مكة', price: 70000 }],
+      },
       {
         id: 'rayan',
         name: 'فندق ريان الجوار',
         rooms: { quint: 415000, quad: 459000, triple: 532000, double: 679000 },
-        meals: [
-          { id: 'meals30', label: 'إفطار + سحور في مكة – عرض 30 يوماً', price: 70000 },
-          { id: 'meals21', label: 'إفطار + سحور في مكة – عرض 21 يوماً', price: 47000 },
-        ],
+        meals: [{ id: 'meals-ray', label: 'إفطار + سحور في مكة', price: 70000 }],
       },
     ],
   },
