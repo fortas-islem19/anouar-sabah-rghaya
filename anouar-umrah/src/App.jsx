@@ -1,56 +1,68 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import Header from './components/Header.jsx';
-import Hero from './components/Hero.jsx';
-import Features from './components/Features.jsx';
-import Offers from './components/Offers.jsx';
-import Seats from './components/Seats.jsx';
-import Testimonials from './components/Testimonials.jsx';
-import Hotels from './components/Hotels.jsx';
-import BookingForm from './components/BookingForm.jsx';
+import Home from './components/Home.jsx';
+import OfferPage from './components/OfferPage.jsx';
 import ThankYou from './components/ThankYou.jsx';
 import Footer from './components/Footer.jsx';
 import WhatsAppFab from './components/WhatsAppFab.jsx';
-import StickyCta from './components/StickyCta.jsx';
 import useReveal from './hooks/useReveal.js';
+import { pages } from './data/pages.js';
+import { navigate, useLocation } from './lib/router.jsx';
+import { track } from './lib/pixel.js';
 
 const THANKS_HASH = '#merci';
+const HOME_TITLE = 'عروض العمرة | أنوار الصباح – فرع الرغاية';
+
+// الانتقال إلى عنصر الرابط (#booking...). العناصر المتكررة (مثل القرعة) تُعرَّف بـ data-anchor ويُختار الظاهر منها.
+const scrollToHash = (hash) => {
+  const name = hash.slice(1);
+  const candidates = [...document.querySelectorAll(`[id="${name}"], [data-anchor="${name}"]`)];
+  const el = candidates.find((e) => e.getClientRects().length) || candidates[0];
+  el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
 export default function App() {
-  const [selectedOfferId, setSelectedOfferId] = useState('');
-  const [prefill, setPrefill] = useState(null); // { text, at }: ملاحظة تُكتب تلقائياً في الاستمارة
+  const { path, hash } = useLocation();
   const [booking, setBooking] = useState(null);
+  const prevPath = useRef(null);
   useReveal();
 
-  // كل أزرار الحجز تنقل إلى الاستمارة: id = العرض المختار (اختياري)، note = ملاحظة تُكتب في الاستمارة (اختيارية)
-  const chooseOffer = useCallback((id, note) => {
-    if (id) setSelectedOfferId(id);
-    if (note) setPrefill({ text: note, at: Date.now() });
-    document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
+  const page = pages.find((p) => p.path === path);
 
-  // صفحة الشكر بعد إرسال الحجز (رابط #merci)
+  // عند تغيير الصفحة: عنوان التبويب + حدث PageView (ما عدا أول تحميل فالبيكسل يرسله) + العودة لأعلى أو الانتقال إلى الرابط
+  useEffect(() => {
+    document.title = page ? page.metaTitle : HOME_TITLE;
+    const changed = prevPath.current !== null && prevPath.current !== path;
+    if (changed) {
+      setBooking(null);
+      track('PageView');
+      if (!hash) window.scrollTo(0, 0);
+    }
+    prevPath.current = path;
+  }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!hash || hash === THANKS_HASH) return undefined;
+    const t = setTimeout(() => scrollToHash(hash), 80);
+    return () => clearTimeout(t);
+  }, [path, hash]);
+
+  // صفحة الشكر بعد إرسال الحجز (رابط #merci على نفس الصفحة)
   const showThanks = useCallback((data) => {
     setBooking(data);
-    setSelectedOfferId('');
-    setPrefill(null);
-    window.history.pushState(null, '', THANKS_HASH);
+    window.history.pushState(null, '', `${window.location.pathname}${THANKS_HASH}`);
     window.scrollTo(0, 0);
   }, []);
 
   const backHome = useCallback(() => {
     setBooking(null);
-    window.history.pushState(null, '', window.location.pathname + window.location.search);
+    navigate('/');
     window.scrollTo(0, 0);
   }, []);
 
+  // زر الرجوع في المتصفح يغلق صفحة الشكر
   useEffect(() => {
-    // روابط القائمة (#offers...) تعيد الصفحة الرئيسية ثم تنتقل إلى القسم
-    const onPop = () => {
-      const { hash } = window.location;
-      if (hash === THANKS_HASH) return;
-      setBooking(null);
-      requestAnimationFrame(() => { if (hash) document.querySelector(hash)?.scrollIntoView(); });
-    };
+    const onPop = () => { if (window.location.hash !== THANKS_HASH) setBooking(null); };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -61,18 +73,10 @@ export default function App() {
       <main>
         {booking ? (
           <ThankYou booking={booking} onBack={backHome} />
+        ) : page ? (
+          <OfferPage key={page.id} page={page} onSuccess={showThanks} />
         ) : (
-          <>
-            <Hero onChoose={chooseOffer} />
-            {/* الاستمارة (اختيار العرض ثم البيانات) مباشرة تحت الواجهة: أسهل مسار للزبون */}
-            <BookingForm selectedOfferId={selectedOfferId} prefill={prefill} onOfferChange={setSelectedOfferId} onSuccess={showThanks} />
-            <Features />
-            <Seats onChoose={chooseOffer} />
-            <Offers onChoose={chooseOffer} />
-            <Testimonials />
-            <Hotels />
-            <StickyCta />
-          </>
+          <Home />
         )}
       </main>
       <Footer />

@@ -2,12 +2,18 @@
 // لتغيير صورة: استبدل الملف بنفس الاسم، أو أضف سطراً جديداً في photos.
 
 const photo = (hotel, n, caption) => ({
-  src: `./images/hotels/${hotel}/${String(n).padStart(2, '0')}.jpg`,
-  thumb: `./images/hotels/${hotel}/${String(n).padStart(2, '0')}-thumb.jpg`,
+  src: `/images/hotels/${hotel}/${String(n).padStart(2, '0')}.jpg`,
+  thumb: `/images/hotels/${hotel}/${String(n).padStart(2, '0')}-thumb.jpg`,
   caption,
 });
 
 export const hotels = [
+  {
+    id: 'sulaiman',
+    name: 'فندق سليمان موسى العليان',
+    street: 'شارع ربيع ذاخر – مكة المكرمة',
+    photos: [photo('sulaiman', 1, 'واجهة فندق سليمان موسى العليان')],
+  },
   {
     id: 'infinity',
     name: 'فندق إنفينيتي',

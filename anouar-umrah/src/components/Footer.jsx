@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="site-footer" id="contact">
       <div className="container footer-top">
         <div className="footer-visit reveal">
-          <img src="./images/agency-front.jpg" alt={`واجهة ${agency.name} – ${agency.branch}`} loading="lazy" />
+          <img src="/images/agency-front.jpg" alt={`واجهة ${agency.name} – ${agency.branch}`} loading="lazy" />
           <div className="visit-card">
             <span className="eyebrow">زورونا</span>
             <h3>مقر الوكالة – {agency.branch}</h3>
@@ -41,7 +41,7 @@ export default function Footer() {
 
       <div className="footer-bottom">
         <div className="container">
-          <img src="./images/logo.png" alt="" width="36" height="36" />
+          <img src="/images/logo.png" alt="" width="36" height="36" />
           <span>{agency.motto}</span>
           <small>© {new Date().getFullYear()} {agency.name} – {agency.branch}</small>
         </div>

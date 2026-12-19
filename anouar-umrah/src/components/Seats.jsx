@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { flights, seatsUpdatedAt, AIRPORTS, AIRLINES } from '../data/seats.js';
+import { seatsUpdatedAt, AIRPORTS, AIRLINES } from '../data/seats.js';
 import { Calendar, Plane } from './Icons.jsx';
 
 const MONTHS = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
@@ -13,7 +13,7 @@ const dayMonth = (iso) => { const [, m, d] = parts(iso); return `${String(d).pad
 const STATUS = { full: 'مكتمل', low: 'أماكن قليلة', ok: 'لا تزال متوفرة' };
 const levelOf = (f) => (f.seats === 0 ? 'full' : f.seats != null && f.seats <= 10 ? 'low' : 'ok');
 
-export default function Seats({ onChoose }) {
+export default function Seats({ flights, onChoose }) {
   const today = todayAlgiers();
   const list = flights.filter((f) => f.date >= today).sort((a, b) => a.date.localeCompare(b.date));
   const months = [...new Set(list.map((f) => f.date.slice(0, 7)))];
@@ -27,8 +27,8 @@ export default function Seats({ onChoose }) {
       <div className="container">
         <header className="section-head reveal">
           <span className="eyebrow">مواعيد الرحلات</span>
-          <h2>اختر تاريخ رحلتك – سارع بالحجز</h2>
-          <p>آخر تحديث: {seatsUpdatedAt}. رحلات مباشرة من مطار الجزائر، والأماكن تُحجز حسب الأسبقية.</p>
+          <h2>اختر تاريخ رحلتك</h2>
+          <p>آخر تحديث: {seatsUpdatedAt}. اضغط «احجز» على التاريخ المناسب وسنسجّله لك في الاستمارة.</p>
         </header>
 
         {months.length > 1 && (
@@ -50,7 +50,7 @@ export default function Seats({ onChoose }) {
             const level = levelOf(f);
             const label = `${d} ${MONTHS[m - 1]} ${y} – ${AIRPORTS[f.from]} ← ${AIRPORTS[f.to]}${f.back ? ` (العودة ${dayMonth(f.back.date)} من ${AIRPORTS[f.back.from]})` : ''}`;
             // كل أزرار «احجز» تنقل إلى استمارة الحجز، والرحلة المطلوبة تُكتب في خانة الملاحظات
-            const note = `الرحلة المطلوبة: ${label} (${AIRLINES[f.airline] || f.airline})`;
+            const note = `الرحلة المطلوبة: ${label}${f.airline ? ` (${AIRLINES[f.airline] || f.airline})` : ''}`;
             return (
               <article className={`seat-card reveal is-${level}`} style={{ '--i': i }} key={`${f.date}-${f.to}`}>
                 <div className="seat-date">
@@ -61,11 +61,13 @@ export default function Seats({ onChoose }) {
                   <p className="seat-route">
                     <span>{AIRPORTS[f.from]}</span> <Plane width="16" height="16" /> <span>{AIRPORTS[f.to]}</span>
                   </p>
-                  <small>
-                    {AIRLINES[f.airline] || f.airline} {f.flight ? <span dir="ltr">{f.flight}{f.time ? ` • ${f.time}` : ''}</span> : `(${f.airline})`}
-                  </small>
+                  {(f.airline || f.flight) && (
+                    <small>
+                      {f.airline ? (AIRLINES[f.airline] || f.airline) : ''} {f.flight && <span dir="ltr">{f.flight}{f.time ? ` • ${f.time}` : ''}</span>}
+                    </small>
+                  )}
                   {f.back && (
-                    <small>العودة: {dayMonth(f.back.date)} من {AIRPORTS[f.back.from]} <span dir="ltr">{f.back.flight} • {f.back.time}</span></small>
+                    <small>العودة: {dayMonth(f.back.date)} من {AIRPORTS[f.back.from]} {f.back.flight && <span dir="ltr">{f.back.flight}{f.back.time ? ` • ${f.back.time}` : ''}</span>}</small>
                   )}
                   <p className="seat-count">
                     <b>{STATUS[level]}</b>

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { offers, announcements, minPrice, formatDZD, ROOM_LABELS } from '../data/offers.js';
+import { minPrice, formatDZD, ROOM_LABELS, childPrices } from '../data/offers.js';
 import { Calendar, Check, Close, Star } from './Icons.jsx';
 import { track } from '../lib/pixel.js';
+
+const ROOM_ORDER = ['quint', 'quad', 'triple', 'double'];
 
 const viewOffer = (offer) => track('ViewContent', {
   content_name: offer.title,
@@ -11,13 +13,12 @@ const viewOffer = (offer) => track('ViewContent', {
   currency: 'DZD',
 });
 
-const ROOM_ORDER = ['quint', 'quad', 'triple', 'double'];
-
-export default function Offers({ onChoose }) {
+// جدول الأسعار والتفاصيل لعروض الصفحة. عند وجود أكثر من عرضين تُعرض في تبويبات (عرض واحد في كل تبويب).
+export default function Offers({ offers, onChoose }) {
   const [poster, setPoster] = useState(null);
-  const periods = [...new Set(offers.map((o) => o.period))];
-  const [period, setPeriod] = useState(periods[0]);
-  const shown = offers.filter((o) => o.period === period);
+  const [activeId, setActiveId] = useState(offers[0]?.id);
+  const tabbed = offers.length > 2;
+  const shown = tabbed ? offers.filter((o) => o.id === (offers.some((x) => x.id === activeId) ? activeId : offers[0].id)) : offers;
 
   useEffect(() => {
     if (!poster) return;
@@ -34,37 +35,27 @@ export default function Offers({ onChoose }) {
     <section className="section offers" id="offers">
       <div className="container">
         <header className="section-head reveal">
-          <span className="eyebrow">العروض المتوفرة</span>
-          <h2>اختر العرض الذي يناسبك</h2>
+          <span className="eyebrow">الأسعار والتفاصيل</span>
+          <h2>جدول الأسعار</h2>
           <p>جميع الأسعار بالدينار الجزائري للشخص الواحد، حسب نوع الغرفة.</p>
         </header>
 
-        {announcements.map((a) => (
-          <button className="announce reveal" key={a.id} onClick={() => setPoster(a)}>
-            <img src={a.poster} alt="" loading="lazy" />
-            <span>
-              <b>{a.title}</b>
-              <small>{a.text}</small>
-            </span>
-            <em>عرض الإعلان</em>
-          </button>
-        ))}
-
-        {periods.length > 1 && (
-          <div className="month-tabs reveal" role="tablist" aria-label="العروض حسب الشهر">
-            {periods.map((p) => (
-              <button key={p} role="tab" aria-selected={p === period} className={p === period ? 'active' : ''} onClick={() => setPeriod(p)}>
-                عروض {p}
+        {tabbed && (
+          <div className="month-tabs" role="tablist" aria-label="العروض">
+            {offers.map((o) => (
+              <button key={o.id} role="tab" aria-selected={shown[0]?.id === o.id} className={shown[0]?.id === o.id ? 'active' : ''} onClick={() => setActiveId(o.id)}>
+                {o.badge}
               </button>
             ))}
           </div>
         )}
 
-        <div className="offers-grid" key={period}>
+        <div className={`offers-grid ${shown.length === 1 ? 'single' : ''}`} key={shown.map((o) => o.id).join()}>
           {shown.map((offer, i) => {
             const from = minPrice(offer);
+            const kids = childPrices(offer);
             return (
-              <article className={`offer-card reveal ${offer.featured ? 'featured' : ''}`} style={{ '--i': i }} key={offer.id}>
+              <article className="offer-card reveal" style={{ '--i': i }} key={offer.id}>
                 {offer.poster ? (
                   <button className="offer-media" onClick={() => { setPoster(offer); viewOffer(offer); }} aria-label={`عرض ملصق ${offer.title}`}>
                     <img src={offer.poster} alt={offer.title} loading="lazy" />
@@ -73,7 +64,7 @@ export default function Offers({ onChoose }) {
                   </button>
                 ) : (
                   <div className="offer-media offer-media-placeholder">
-                    <img src="./images/kaaba-wide.jpg" alt="" aria-hidden="true" loading="lazy" />
+                    <img src="/images/kaaba-wide.jpg" alt="" aria-hidden="true" loading="lazy" />
                     <span className="offer-badge">{offer.badge}</span>
                     <strong className="offer-media-title">{offer.title}</strong>
                   </div>
@@ -85,23 +76,32 @@ export default function Offers({ onChoose }) {
 
                   <p className="offer-dates"><Calendar width="18" height="18" /> الانطلاق: {offer.departures.join(' • ')}</p>
 
-                  {offer.hotels.filter((h) => Object.keys(h.rooms).length).map((h) => (
+                  {offer.hotels.map((h) => (
                     <div className="price-table" key={h.id}>
                       <div className="price-table-head">
                         <span>{h.name}</span>
-                        {h.stars && <span className="stars">{Array.from({ length: h.stars }, (_, i) => <Star key={i} width="12" height="12" />)}</span>}
+                        {h.stars && <span className="stars">{Array.from({ length: h.stars }, (_, k) => <Star key={k} width="12" height="12" />)}</span>}
                       </div>
-                      <div className="price-rows">
-                        {ROOM_ORDER.filter((r) => h.rooms[r]).map((r) => (
-                          <div className="price-cell" key={r}>
-                            <small>{ROOM_LABELS[r]}</small>
-                            <b>{formatDZD(h.rooms[r])}</b>
-                          </div>
-                        ))}
-                      </div>
+                      {Object.keys(h.rooms || {}).length > 0 && (
+                        <div className="price-rows">
+                          {ROOM_ORDER.filter((r) => h.rooms[r]).map((r) => (
+                            <div className="price-cell" key={r}>
+                              <small>{ROOM_LABELS[r]}</small>
+                              <b>{formatDZD(h.rooms[r])}</b>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      {h.note && <p className="meals-note">{h.note}</p>}
                       {h.meals && <p className="meals-note">{h.meals.map((m) => `${m.label}: ${formatDZD(m.price)}`).join(' • ')} (اختياري)</p>}
                     </div>
                   ))}
+
+                  {kids.length > 0 && (
+                    <p className="kids-note">
+                      الأطفال (بدون سرير): من 0 إلى 2 سنة <b>{formatDZD(offer.children.baby)}</b> • من 2 إلى 12 سنة <b>{formatDZD(offer.children.kid)}</b> • الطفل مع سرير بسعر الغرفة
+                    </p>
+                  )}
 
                   <ul className="offer-highlights">
                     {offer.highlights.map((t) => <li key={t}><Check width="16" height="16" />{t}</li>)}
@@ -112,22 +112,12 @@ export default function Offers({ onChoose }) {
                       <small>ابتداءً من</small>
                       <strong>{formatDZD(from)}</strong>
                     </div>
-                    <button className="btn btn-blue" onClick={() => { viewOffer(offer); onChoose(offer.id); }}>احجز هذا العرض</button>
+                    <button className="btn btn-blue" onClick={() => { viewOffer(offer); onChoose(offer.id); }}>سجّل في هذا العرض</button>
                   </div>
                 </div>
               </article>
             );
           })}
-        </div>
-
-        <div className="kids-prices reveal">
-          <h3>أسعار الأطفال</h3>
-          <div className="kids-grid">
-            <div><small>من 0 إلى 2 سنة (بدون سرير)</small><b>80.000 دج</b></div>
-            <div><small>من 2 إلى 12 سنة (بدون سرير)</small><b>150.000 دج</b></div>
-            <div><small>الطفل مع سرير</small><b>سعر الغرفة</b></div>
-          </div>
-          <p>تُطبق على عرض عمرة شعبان. الطفل مع سرير يُحتسب سريراً في الغرفة (مثال: غرفة ثنائية + طفل مع سرير = غرفة ثلاثية). لباقي العروض يرجى الاستفسار.</p>
         </div>
       </div>
 
@@ -135,15 +125,9 @@ export default function Offers({ onChoose }) {
         <div className="lightbox" role="dialog" aria-modal="true" aria-label={poster.title} onClick={() => setPoster(null)}>
           <button className="lightbox-close" aria-label="إغلاق"><Close /></button>
           <img src={poster.poster} alt={poster.title} onClick={(e) => e.stopPropagation()} />
-          {offers.some((o) => o.id === poster.id) ? (
-            <button className="btn btn-yellow lightbox-cta" onClick={(e) => { e.stopPropagation(); setPoster(null); onChoose(poster.id); }}>
-              احجز هذا العرض
-            </button>
-          ) : (
-            <a className="btn btn-yellow lightbox-cta" href="#offers" onClick={(e) => { e.stopPropagation(); setPoster(null); }}>
-              اكتشف الرحلات الجديدة
-            </a>
-          )}
+          <button className="btn btn-yellow lightbox-cta" onClick={(e) => { e.stopPropagation(); setPoster(null); onChoose(poster.id); }}>
+            سجّل في هذا العرض
+          </button>
         </div>
       )}
     </section>

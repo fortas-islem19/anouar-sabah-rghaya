@@ -6,7 +6,7 @@ export default function Receipt({ receipt }) {
   return (
     <article className="receipt" dir="rtl">
       <header className="receipt-head">
-        <img src="./images/logo.png" alt="" />
+        <img src="/images/logo.png" alt="" />
         <div>
           <strong>{agency.name}</strong>
           <small>{agency.branch} — {agency.address}</small>

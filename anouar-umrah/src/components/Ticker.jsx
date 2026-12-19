@@ -1,25 +1,32 @@
 import { agency } from '../data/agency.js';
 import { flights, AIRPORTS } from '../data/seats.js';
+import { formatDZD } from '../data/offers.js';
+import { activePages, pageFromPrice } from '../lib/catalog.js';
+import { Link } from '../lib/router.jsx';
 
 const MONTHS = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
-// شريط متحرك لا متناهٍ أعلى الصفحة عن العمرة: جمل agency.ticker + الرحلات القادمة ذات الأماكن القليلة
+// شريط متحرك لا متناهٍ أعلى الصفحة عن العمرة: جملة لكل صفحة سارية + جمل agency.ticker + الرحلات ذات الأماكن القليلة
 export default function Ticker() {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' });
+  const pageItems = activePages().map((p) => ({
+    text: `${p.icon} ${p.title}: ابتداءً من ${formatDZD(pageFromPrice(p))}`,
+    to: p.path,
+  }));
   const low = flights
     .filter((f) => f.date >= today && f.seats > 0 && f.seats <= 10)
     .sort((a, b) => a.date.localeCompare(b.date))
     .map((f) => {
       const [, m, d] = f.date.split('-').map(Number);
-      return `🔥 عمرة: أماكن قليلة في رحلة ${d} ${MONTHS[m - 1]} إلى ${AIRPORTS[f.to]} – سارع بالحجز`;
+      return { text: `🔥 عمرة: أماكن قليلة في رحلة ${d} ${MONTHS[m - 1]} إلى ${AIRPORTS[f.to]} – سارع بالحجز`, to: '/' };
     });
-  const items = [...(agency.ticker || []), ...low];
+  const items = [...pageItems, ...(agency.ticker || []), ...low];
   if (!items.length) return null;
 
   // نسختان متتاليتان حتى يبدو الشريط بلا نهاية. الشريط يتحرك نحو اليمين (اتجاه القراءة العربية)،
   // لذلك تُعرض الجمل بترتيب معكوس كي تدخل الجملة الأولى أولاً.
   const run = (copy) => [...items].reverse().map((t, i) => (
-    <a key={`${copy}-${i}`} href={t.includes('قرعة') ? '#draw' : '#seats'} className="ticker-item" tabIndex={copy ? -1 : 0}>{t}</a>
+    <Link key={`${copy}-${i}`} to={t.to} className="ticker-item" tabIndex={copy ? -1 : 0}>{t.text}</Link>
   ));
   return (
     <div className="ticker" role="marquee" aria-label="آخر الأخبار">
