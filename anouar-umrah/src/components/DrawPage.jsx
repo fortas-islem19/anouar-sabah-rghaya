@@ -6,7 +6,7 @@ import { Check, Gift, WhatsApp } from './Icons.jsx';
 
 const phoneOk = (v) => /^0[567]\d{8}$/.test(v.replace(/\s|-/g, ''));
 
-// صفحة القرعة: 1) الشروط بوضوح 2) سؤال «هل سبق لك السفر مع الفرع؟» 3) استمارة تسجيل قصيرة لمن أجاب نعم.
+// صفحة القرعة: 1) الشروط بوضوح 2) سؤال «هل اعتمرت معنا هذا الموسم؟» 3) استمارة تسجيل قصيرة لمن أجاب نعم.
 // التسجيل طلب يتحقق منه الفريق، وليس دخولاً مباشراً في السحب.
 export default function DrawPage() {
   const d = agency.draw;
@@ -21,7 +21,7 @@ export default function DrawPage() {
     if (form.fullName.trim().split(/\s+/).length < 2) e.fullName = 'أدخل الاسم واللقب';
     if (!phoneOk(form.phone)) e.phone = 'رقم هاتف غير صحيح (مثال: 0770707501)';
     if (!form.whatsappSame && !phoneOk(form.whatsapp)) e.whatsapp = 'رقم واتساب غير صحيح';
-    if (form.trip.trim().length < 3) e.trip = 'اكتب متى سافرت معنا (الموسم والسنة، مثال: رمضان 2025)';
+    if (form.trip.trim().length < 3) e.trip = 'اكتب متى اعتمرت معنا (الشهر أو تاريخ الرحلة، مثال: ديسمبر 2026)';
     if (!form.consent) e.consent = 'يرجى التأكيد للمتابعة';
     setErrors(e);
     if (Object.keys(e).length) document.querySelector(`[name="${Object.keys(e)[0]}"]`)?.focus();
@@ -32,7 +32,7 @@ export default function DrawPage() {
     '*طلب تسجيل في قرعة العمرة المجانية*',
     `الاسم: ${form.fullName.trim()}`,
     `الهاتف: ${form.phone}`,
-    `سافرت مع الفرع: ${form.trip.trim()}`,
+    `اعتمرت معكم هذا الموسم: ${form.trip.trim()}`,
     form.notes.trim() && `ملاحظات: ${form.notes.trim()}`,
   ].filter(Boolean).join('\n');
   const waUrl = `https://wa.me/${agency.whatsapp}?text=${encodeURIComponent(waText())}`;
@@ -58,7 +58,7 @@ export default function DrawPage() {
           'الاسم واللقب': form.fullName.trim(),
           'الهاتف': `'${form.phone}`,
           'واتساب': form.whatsappSame ? 'نفس الرقم' : `'${form.whatsapp}`,
-          'سافر مع الفرع (متى؟)': form.trip.trim(),
+          'اعتمر معنا هذا الموسم (متى؟)': form.trip.trim(),
           'ملاحظات': form.notes.trim(),
           'الحالة': 'بانتظار التحقق',
         }),
@@ -81,7 +81,7 @@ export default function DrawPage() {
         <div className="container">
           <Link to="/" className="back-link">← الصفحة الرئيسية</Link>
           <h1><span className="page-head-icon" aria-hidden="true">🎁</span> قرعة العمرة المجانية</h1>
-          <p>{d?.badge || 'للمعتمرين السابقين مع فرع الرغاية فقط'}</p>
+          <p>{d?.badge || 'لمن اعتمر معنا هذا الموسم فقط'}</p>
         </div>
       </section>
 
@@ -91,7 +91,7 @@ export default function DrawPage() {
             <div className="draw-done">
               <span className="done-icon"><Check width="44" height="44" /></span>
               <h2>تم استلام طلب تسجيلك</h2>
-              <p><b>تسجيلك لا يعني دخولك السحب مباشرة.</b> سيتصل بك فريق {agency.name} – {agency.branch} للتحقق من أنك سافرت معنا سابقاً، وبعدها نؤكد لك مشاركتك في القرعة.</p>
+              <p><b>تسجيلك لا يعني دخولك السحب مباشرة.</b> سيتصل بك فريق {agency.name} – {agency.branch} للتحقق من أنك اعتمرت معنا هذا الموسم، وبعدها نؤكد لك مشاركتك في القرعة.</p>
               <p className="muted">{d?.note || 'موعد السحب يُعلن قريباً'}.</p>
               <div className="done-actions">
                 <Link to="/" className="btn btn-yellow">العودة إلى الصفحة الرئيسية</Link>
@@ -103,24 +103,24 @@ export default function DrawPage() {
               <div className="draw-rules">
                 <h2><Gift width="24" height="24" /> اقرأ الشروط أولاً</h2>
                 <ol>
-                  <li>القرعة <b>مخصصة فقط للمعتمرين الذين سبق لهم السفر</b> مع أنوار الصباح – فرع الرغاية.</li>
-                  <li><b>التسجيل لا يعني الدخول المباشر في السحب:</b> نتحقق أولاً من سفرك السابق معنا، ثم نؤكد لك مشاركتك.</li>
+                  <li>القرعة <b>مخصصة فقط لمن اعتمر معنا هذا الموسم</b> مع أنوار الصباح – فرع الرغاية.</li>
+                  <li><b>التسجيل لا يعني الدخول المباشر في السحب:</b> نتحقق أولاً من أنك اعتمرت معنا هذا الموسم، ثم نؤكد لك مشاركتك.</li>
                   <li>الجائزة <b>عمرة مجانية</b>: يمكن للفائز أن يعتمر بنفسه، أو يُهديها لشخص آخر، أو يأخذ مقابلها نقداً.</li>
                   <li>{d?.note || 'موعد السحب يُعلن قريباً'}.</li>
                 </ol>
               </div>
 
               <div className="draw-gate">
-                <h2>هل سبق لك السفر معتمراً مع أنوار الصباح – فرع الرغاية؟</h2>
+                <h2>هل اعتمرت معنا هذا الموسم (أنوار الصباح – فرع الرغاية)؟</h2>
                 <div className="gate-buttons">
-                  <button type="button" className={`btn btn-lg ${answer === 'yes' ? 'btn-yellow' : 'btn-blue'}`} onClick={() => setAnswer('yes')}>نعم، سبق لي السفر معكم</button>
-                  <button type="button" className={`btn btn-lg ${answer === 'no' ? 'btn-yellow' : 'btn-ghost-dark'}`} onClick={() => setAnswer('no')}>لا، لم أسافر معكم بعد</button>
+                  <button type="button" className={`btn btn-lg ${answer === 'yes' ? 'btn-yellow' : 'btn-blue'}`} onClick={() => setAnswer('yes')}>نعم، اعتمرت معكم هذا الموسم</button>
+                  <button type="button" className={`btn btn-lg ${answer === 'no' ? 'btn-yellow' : 'btn-ghost-dark'}`} onClick={() => setAnswer('no')}>لا، لم أعتمر معكم هذا الموسم</button>
                 </div>
               </div>
 
               {answer === 'no' && (
                 <div className="draw-no" role="status">
-                  <p>القرعة خاصة بالمعتمرين الذين سبق لهم السفر مع فرع الرغاية، لذلك لا يمكنك التسجيل فيها الآن.</p>
+                  <p>القرعة خاصة بمن اعتمر مع فرع الرغاية هذا الموسم، لذلك لا يمكنك التسجيل فيها الآن.</p>
                   <p>يمكنك حجز عمرتك مع أنوار الصباح، وللاستفسار عن القرعة تواصل معنا.</p>
                   <div className="done-actions">
                     <Link to="/#pages" className="btn btn-yellow">اختر عمرتك</Link>
@@ -134,7 +134,7 @@ export default function DrawPage() {
                   <h2>طلب التسجيل في القرعة</h2>
                   <div className="field">
                     <label htmlFor="fullName">الاسم واللقب *</label>
-                    <input id="fullName" name="fullName" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} placeholder="كما سجّلت معنا سابقاً" />
+                    <input id="fullName" name="fullName" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} placeholder="كما سجّلت معنا" />
                     <Err k="fullName" />
                   </div>
                   <div className="field">
@@ -154,8 +154,8 @@ export default function DrawPage() {
                     </div>
                   )}
                   <div className="field">
-                    <label htmlFor="trip">متى سافرت معنا؟ *</label>
-                    <input id="trip" name="trip" value={form.trip} onChange={(e) => set('trip', e.target.value)} placeholder="الموسم والسنة، مثال: رمضان 2025" />
+                    <label htmlFor="trip">متى اعتمرت معنا؟ *</label>
+                    <input id="trip" name="trip" value={form.trip} onChange={(e) => set('trip', e.target.value)} placeholder="الشهر أو تاريخ الرحلة، مثال: ديسمبر 2026" />
                     <Err k="trip" />
                   </div>
                   <div className="field">
@@ -164,7 +164,7 @@ export default function DrawPage() {
                   </div>
                   <label className="check boxed">
                     <input type="checkbox" name="consent" checked={form.consent} onChange={(e) => set('consent', e.target.checked)} />
-                    <span>أؤكد أنني سافرت سابقاً مع أنوار الصباح – فرع الرغاية، وأعلم أن التسجيل لا يعني دخول السحب إلا بعد تحقق الفريق.</span>
+                    <span>أؤكد أنني اعتمرت هذا الموسم مع أنوار الصباح – فرع الرغاية، وأعلم أن التسجيل لا يعني دخول السحب إلا بعد تحقق الفريق.</span>
                   </label>
                   <Err k="consent" />
 
