@@ -107,10 +107,10 @@ export const offers = [
   {
     id: 'ram-30-21',
     page: 'ramadan',
-    badge: '30 / 21 يوماً',
-    title: 'عمرة رمضان 2027 – عرض 30 يوماً / 21 يوماً',
+    badge: 'شهر / 21 يوماً',
+    title: 'عمرة رمضان 2027 – عرض شهر / 21 يوماً',
     subtitle: RAM_SUBTITLE,
-    departures: ['عرض 30 يوماً', 'عرض 21 يوماً'],
+    departures: ['عرض شهر رمضان كاملاً', 'عرض 21 يوماً'],
     airports: RAMADAN_AIRPORTS,
     poster: '/images/offer-ram-rayan.jpg',
     children: KIDS_90_210,
