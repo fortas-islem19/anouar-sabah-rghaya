@@ -15,11 +15,11 @@ const f = (from, date, to, backDate, backFrom, o = {}) => ({
 
 export const flights = [
   // ===== الجزائر (الخطوط السعودية) =====
-  f('ALG', '2027-01-02', 'MED', '2027-01-16', 'JED', { airline: 'SV', flight: 'SV350', time: '13H10', hotels: 'العنوان + إنفينيتي' }),
-  f('ALG', '2027-01-05', 'MED', '2027-01-19', 'JED', { airline: 'SV', hotels: 'الصلاح أجياد + إنفينيتي' }),
+  f('ALG', '2027-01-02', 'MED', '2027-01-16', 'JED', { airline: 'SV', flight: 'SV350', time: '13H10', hotels: 'العنوان + إنفينيتي', offerId: 'jan1' }),
+  f('ALG', '2027-01-05', 'MED', '2027-01-19', 'JED', { airline: 'SV', hotels: 'الصلاح أجياد + إنفينيتي', offerId: 'jan1' }),
   f('ALG', '2027-01-06', 'JED', '2027-01-12', 'JED', { airline: 'SV', flight: 'SV340', time: '15H30', note: 'عرض أسبوع', hotels: 'إنفينيتي', offerId: 'week-jan-6-12' }),
-  f('ALG', '2027-01-06', 'JED', '2027-01-20', 'JED', { airline: 'SV', flight: 'SV340', time: '15H30', note: 'بداية السكن بمكة', hotels: 'الصلاح أجياد' }),
-  f('ALG', '2027-01-09', 'MED', '2027-01-23', 'JED', { airline: 'SV', hotels: 'إنفينيتي + العنوان' }),
+  f('ALG', '2027-01-06', 'JED', '2027-01-20', 'JED', { airline: 'SV', flight: 'SV340', time: '15H30', note: 'بداية السكن بمكة', hotels: 'الصلاح أجياد', offerId: 'jan1' }),
+  f('ALG', '2027-01-09', 'MED', '2027-01-23', 'JED', { airline: 'SV', hotels: 'إنفينيتي + العنوان', offerId: 'jan1' }),
   f('ALG', '2027-01-10', 'JED', '2027-01-24', 'JED', { airline: 'SV', note: 'بداية السكن بالمدينة', hotels: 'الصلاح أجياد + العنوان' }),
   f('ALG', '2027-01-12', 'MED', '2027-01-26', 'JED', { airline: 'SV', seats: 4, hotels: 'ريان الجوار + إنفينيتي' }),
   f('ALG', '2027-01-13', 'JED', '2027-01-27', 'JED', { airline: 'SV', seats: FULL, note: 'بداية السكن بمكة', hotels: 'ريان الجوار' }),
@@ -30,8 +30,8 @@ export const flights = [
   f('ALG', '2027-01-23', 'MED', '2027-02-06', 'JED', { airline: 'SV', hotels: 'الصلاح أجياد' }),
 
   // ===== قسنطينة (الجوية الجزائرية) =====
-  f('CZL', '2027-01-04', 'MED', '2027-01-18', 'JED', { airline: 'AH', hotels: 'الصلاح أجياد + إنفينيتي' }),
-  f('CZL', '2027-01-06', 'JED', '2027-01-21', 'MED', { airline: 'AH', flight: 'AH464', hotels: 'العنوان + إنفينيتي' }),
+  f('CZL', '2027-01-04', 'MED', '2027-01-18', 'JED', { airline: 'AH', hotels: 'الصلاح أجياد + إنفينيتي', offerId: 'jan1' }),
+  f('CZL', '2027-01-06', 'JED', '2027-01-21', 'MED', { airline: 'AH', flight: 'AH464', hotels: 'العنوان + إنفينيتي', offerId: 'jan1' }),
   f('CZL', '2027-01-11', 'MED', '2027-01-25', 'JED', { airline: 'AH', hotels: 'ريان الجوار + إنفينيتي + الصلاح أجياد' }),
   f('CZL', '2027-01-14', 'MED', '2027-01-28', 'JED', { airline: 'AH', flight: 'AH326', hotels: 'ريان الجوار + إنفينيتي' }),
   f('CZL', '2027-01-18', 'MED', '2027-02-01', 'JED', { airline: 'AH', hotels: 'ريان الجوار + إنفينيتي' }),
@@ -42,13 +42,6 @@ export const flights = [
   f('ORN', '2027-01-17', 'MED', '2027-01-31', 'JED', { airline: 'SV', flight: 'SV2067', hotels: 'ريان الجوار + إنفينيتي' }),
   f('ORN', '2027-01-24', 'MED', '2027-02-07', 'JED', { airline: 'SV', flight: 'SV2067', hotels: 'إنفينيتي' }),
 
-  // ===== عمرة أول جانفي (رحلات ديسمبر) =====
-  f('AZR', '2026-12-26', null, '2027-01-09', null, { airline: 'AH', flight: 'AH470', time: '15H15', hotels: 'الصلاح أجياد', offerId: 'jan1' }),
-  f('ALG', '2026-12-26', null, '2027-01-09', null, { airline: 'SV', seats: FULL, offerId: 'jan1' }),
-  f('ALG', '2026-12-29', null, '2027-01-12', null, { airline: 'SV', seats: FULL, offerId: 'jan1' }),
-  f('CZL', '2026-12-28', null, '2027-01-11', null, { airline: 'AH', seats: FULL, offerId: 'jan1' }),
-  f('CZL', '2026-12-31', null, '2027-01-14', null, { airline: 'AH', flight: 'AH326', seats: FULL, offerId: 'jan1' }),
-  f('ORN', '2026-12-27', null, '2027-01-10', null, { airline: 'SV', flight: 'SV2067', time: '14H50', hotels: 'ريان الجوار', offerId: 'jan1' }),
 ];
 
 export const AIRPORTS = { ALG: 'الجزائر', CZL: 'قسنطينة', ORN: 'وهران', AZR: 'أدرار', MED: 'المدينة المنورة', JED: 'جدة' };
