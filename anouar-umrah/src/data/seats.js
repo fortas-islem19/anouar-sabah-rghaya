@@ -5,7 +5,7 @@
 // airline / flight / time: شركة الطيران ورقم ووقت رحلة الذهاب (اختيارية). back: رحلة العودة. hotels / note: الفنادق وملاحظة (اختياريان).
 // offerId: العرض المرتبط بالرحلة، يفتح استمارة الحجز عليه مباشرة.
 
-export const seatsUpdatedAt = '19 ديسمبر 2026';
+export const seatsUpdatedAt = '20 ديسمبر 2026';
 
 const FULL = 0;
 // f(مطار الإقلاع, تاريخ الذهاب, الدخول, تاريخ العودة, مطار الخروج, {…})
@@ -17,7 +17,7 @@ export const flights = [
   // ===== الجزائر (الخطوط السعودية) =====
   f('ALG', '2027-01-02', 'MED', '2027-01-16', 'JED', { airline: 'SV', flight: 'SV350', time: '13H10', hotels: 'العنوان + إنفينيتي', offerId: 'jan1' }),
   f('ALG', '2027-01-05', 'MED', '2027-01-19', 'JED', { airline: 'SV', hotels: 'الصلاح أجياد + إنفينيتي', offerId: 'jan1' }),
-  f('ALG', '2027-01-06', 'JED', '2027-01-12', 'JED', { airline: 'SV', flight: 'SV340', time: '15H30', note: 'عرض أسبوع', hotels: 'إنفينيتي', offerId: 'week-jan-6-12' }),
+  f('ALG', '2027-01-06', 'JED', '2027-01-12', 'JED', { airline: 'SV', flight: 'SV340', time: '15H30', seats: 8, note: 'عرض أسبوع', hotels: 'إنفينيتي', offerId: 'week-jan-6-12' }),
   f('ALG', '2027-01-06', 'JED', '2027-01-20', 'JED', { airline: 'SV', flight: 'SV340', time: '15H30', note: 'بداية السكن بمكة', hotels: 'الصلاح أجياد', offerId: 'jan1' }),
   f('ALG', '2027-01-09', 'MED', '2027-01-23', 'JED', { airline: 'SV', hotels: 'إنفينيتي + العنوان', offerId: 'jan1' }),
   f('ALG', '2027-01-10', 'JED', '2027-01-24', 'JED', { airline: 'SV', note: 'بداية السكن بالمدينة', hotels: 'الصلاح أجياد + العنوان' }),
